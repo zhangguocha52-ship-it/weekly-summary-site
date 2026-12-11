@@ -1,0 +1,1262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>每周工作总结</title>
+<style>
+:root{
+--bg:#eef1f4; --surface:#ffffff; --surface2:#f6f8fa; --ink:#17212b; --muted:#5b6b7a;
+--line:#d9e1e8; --accent:#0f5e63; --accent-ink:#ffffff; --accent-soft:#e3f0ef;
+--seal:#b3352b; --seal-soft:#fbeae8; --warn:#8a5a00; --warn-soft:#fdf3d7;
+--paper:#ffffff; --paper-ink:#1c2733; --shadow:0 10px 30px rgba(23,33,43,.10);
+--radius:14px;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#10161c; --surface:#18212a; --surface2:#1e2a35; --ink:#e8eef3; --muted:#9db0bf;
+--line:#2c3b47; --accent:#2a9d8f; --accent-ink:#06231f; --accent-soft:#173a38;
+--seal:#e0655a; --seal-soft:#3a2320; --warn:#e3b959; --warn-soft:#38300f;
+--paper:#f7f5ef; --paper-ink:#1c2733; --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0; background:var(--bg); color:var(--ink);
+font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+font-size:16px; line-height:1.55;
+padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+}
+@media (min-width:1024px){ body{padding-bottom:40px}}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 8px}
+header.top{margin:6px 0 18px}
+header.top h1{font-size:30px;line-height:1.2;margin:0 0 6px;letter-spacing:.02em}
+header.top h1.seal{
+display:inline-block;vertical-align:6px;margin-left:10px;padding:2px 8px;border:2px solid var(--seal);
+color:var(--seal);border-radius:6px;font-size:13px;letter-spacing:.35em;text-indent:.35em;font-weight:700;
+transform:rotate(-2deg);
+}
+header.top p{margin:0;color:var(--muted);max-width:720px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media (min-width:1024px){.layout{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.card h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.card h2.no{
+flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;
+}
+.card.hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+label.f{display:block;font-size:13.5px;color:var(--muted);margin-bottom:6px;font-weight:600}
+input[type=text],input[type=number],input[type=date],textarea,select{
+width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+background:var(--surface2);color:var(--ink);font:inherit;font-size:15.5px;
+}
+textarea{min-height:84px;resize:vertical;line-height:1.6}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media (max-width:560px){.grid3{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr 1fr}}
+.field{margin-bottom:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button,.chip{
+min-height:42px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);
+background:var(--surface2);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;
+}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--accent)}
+.fixed-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface2)}
+.fixed-item.on{border-color:var(--accent);background:var(--surface)}
+.fixed-head{display:flex;align-items:flex-start;gap:10px;cursor:pointer;min-height:36px}
+.fixed-head input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--accent)}
+.fixed-head.lab{font-weight:700}
+.fixed-head.tpl{color:var(--muted);font-size:14px;margin-top:2px}
+.fixed-head.tpl b{color:var(--seal);font-weight:600}
+.fixed-fields{display:none;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.fixed-item.on.fixed-fields{display:grid}
+.fixed-fields label{font-size:13px;color:var(--muted);display:block}
+.fixed-fields input{margin-top:4px;min-height:42px}
+.row-item{display:grid;gap:8px;margin-bottom:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.row-item.r1{display:grid;grid-template-columns:118px 1fr 40px;gap:8px}
+.row-item.r1.no-cat{grid-template-columns:118px 1fr 40px}
+.row-item.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:560px){.row-item.r1{grid-template-columns:104px 1fr 40px}}
+.del{width:40px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);cursor:pointer;font-size:16px}
+.btn{
+min-height:46px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);
+background:var(--surface);color:var(--ink);font:inherit;font-size:15.5px;cursor:pointer;font-weight:600;
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.seal{background:var(--seal);color:#fff;border-color:var(--seal)}
+.btn.ghost{background:transparent}
+.btn.small{min-height:40px;padding:6px 14px;font-size:14px}
+.btn[disabled]{opacity:.55;cursor:wait}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.banner{
+border:1px solid var(--warn);background:var(--warn-soft);border-radius:12px;padding:12px 14px;margin-bottom:14px;
+font-size:14.5px;
+}
+.banner b{color:var(--warn)}
+.banner ol{margin:6px 0;padding-left:22px}
+details.card summary{cursor:pointer;font-size:17px;font-weight:700;min-height:36px;display:flex;align-items:center;gap:8px}
+details.card.body{margin-top:14px}
+.note{font-size:13.5px;color:var(--muted)}
+.status{font-size:14px;margin-top:10px;min-height:22px}
+.status.err{color:var(--seal)}
+.status.ok{color:var(--accent)}
+/* preview */
+.preview-col{position:static}
+@media (min-width:1024px){.preview-col{position:sticky;top:16px}}
+.paper{
+background:var(--paper);color:var(--paper-ink);border-radius:6px;box-shadow:var(--shadow);
+padding:34px 30px 40px;min-height:420px;
+font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;
+}
+@media (max-width:560px){.paper{padding:26px 20px 32px}}
+.paper h3{text-align:center;font-size:21px;margin:0 0 8px;line-height:1.4}
+.paper.meta{text-align:center;color:#5b6b7a;font-size:14px;margin-bottom:18px}
+.paper h4{font-size:16.5px;margin:20px 0 6px}
+.paper h5{font-size:15.5px;margin:14px 0 4px}
+.paper p,.paper li{font-size:15.5px;line-height:1.85}
+.paper p{margin:4px 0;text-indent:2em}
+.paper ol{margin:4px 0;padding-left:2em}
+.paper li{margin:2px 0}
+.paper.sign{text-align:right;margin-top:26px;text-indent:0}
+.paper.empty{color:#8a97a3;text-align:center;padding:70px 10px;font-family:inherit}
+.paper.empty.big{font-size:17px;color:#5b6b7a;margin-bottom:8px}
+.checklist{margin-top:14px;border:1px dashed var(--line);border-radius:12px;padding:12px 16px;font-size:14px;color:var(--muted);background:var(--surface)}
+.checklist b{color:var(--ink)}
+.checklist ul{margin:6px 0 0;padding-left:20px}
+.wordcount{color:var(--muted);font-size:13.5px;margin-top:10px}
+.bottombar{
+position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);
+border-top:1px solid var(--line);padding:10px 14px;
+padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+display:flex;gap:10px;
+}
+.bottombar.btn{flex:1}
+@media (min-width:1024px){.bottombar{display:none}}
+.toast{
+position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--bg);
+padding:10px 18px;border-radius:999px;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:30;
+max-width:92vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none} html{scroll-behavior:auto}}
+.hidden{display:none!important}
+.closure-card{border-color:var(--warn);background:var(--warn-soft)}
+.closure-item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.closure-item .ct{font-weight:600;margin-bottom:10px}
+.closure-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.closure-btns button{min-height:42px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:14.5px;cursor:pointer}
+.closure-btns button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.example-tip{background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+#output-edit{font-family:"Songti SC","STSong","SimSun",serif;min-height:220px;background:var(--paper);color:var(--paper-ink)}
+.history-item{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px;background:var(--surface2)}
+.history-item .hm{color:var(--muted);font-size:13px}
+.history-item .ht{font-weight:600;margin:2px 0 8px;word-break:break-all}
+.checkline{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:15px}
+.checkline input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+@media (max-width:560px){header.top h1{font-size:26px}header.top p{font-size:15px}}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:18px 0 6px}
+.btn.big{width:100%;min-height:54px;font-size:17px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<h1>每周工作总结<span class="seal">周报</span></h1>
+<p>选职务、勾固定项、填几个数字和关键词，点「AI 一键生成」直接出成品，不用注册、不用填任何设置。没勾选、没填写的内容不会写进成品；AI 暂时不可用时，会自动用本地模板生成，不会白等。</p>
+</header>
+
+<div class="layout">
+<div class="form-col">
+<section class="card closure-card hidden" id="closure-card" aria-labelledby="h-closure">
+<h2 id="h-closure"><span class="no">↩</span>上周定的计划，逐条对照</h2>
+<p class="hint" id="closure-hint">这是你上次生成时写下的下周计划。逐条选完成情况，点下方按钮自动生成“上周计划完成情况”；未完成的会进存在问题，顺延的自动进下周计划。</p>
+<div id="closure-list"></div>
+<div class="btnrow">
+<button type="button" class="btn primary" id="btn-apply-closure">按勾选生成闭环</button>
+<button type="button" class="btn ghost" id="btn-ignore-closure">忽略这批计划</button>
+</div>
+</section>
+<!-- 1 职务 -->
+<section class="card" aria-labelledby="h-role">
+<h2 id="h-role"><span class="no">1</span>选职务 / 部门</h2>
+<p class="hint">班干部用一页纸简版，部门用完整版。切换职务不会清空你填的内容。</p>
+<div class="tabs" role="tablist" id="cat-tabs"></div>
+<div class="chips" id="role-chips"></div>
+</section>
+
+<!-- 2 基本信息 -->
+<section class="card" aria-labelledby="h-base">
+<h2 id="h-base"><span class="no">2</span>基本信息</h2>
+<p class="hint">没填的会留占位（如“第X周”），生成后在核对清单里提醒你补上，不会替你编。</p>
+<div class="grid3">
+<div class="field"><label class="f" for="in-week">第几周</label><input type="number" id="in-week" inputmode="numeric" min="1" placeholder="如 12" /></div>
+<div class="field"><label class="f" for="in-name">姓名 / 汇报人</label><input type="text" id="in-name" placeholder="你的名字" autocomplete="name" /></div>
+<div class="field"><label class="f" for="in-org" id="lab-org">学院班级</label><input type="text" id="in-org" placeholder="如 计算机学院计科2班" /></div>
+</div>
+<div class="grid2">
+<div class="field"><label class="f" for="in-start">开始日期</label><input type="date" id="in-start" /></div>
+<div class="field"><label class="f" for="in-end">结束日期</label><input type="date" id="in-end" /></div>
+</div>
+</section>
+
+<!-- 3 上周闭环 -->
+<section class="card" aria-labelledby="h-last">
+<h2 id="h-last"><span class="no">3</span>上周计划完成情况</h2>
+<p class="hint">上方逐条对照后会自动填到这里，也可以直接手写，一行一项。没填则整节省略。</p>
+<label class="f" for="in-lastweek">上周计划完成情况（一行一项）</label>
+<textarea id="in-lastweek" placeholder="如：迎新晚会预热推文已于周三发布&#10;节目单跟进未完成，原因是节目顺序尚未确定，顺延至下周"></textarea>
+</section>
+
+<!-- 4 本周工作 -->
+<section class="card" aria-labelledby="h-work">
+<h2 id="h-work"><span class="no">4</span>本周工作</h2>
+<p class="hint">勾选本周真正做过的固定项，只填数字和关键词，生成时自动套成正式句子。没勾的项不会出现在总结里。每项有 3 种句式说法可选，避免和同部门同学撞稿。</p>
+<div class="example-tip" id="role-example"></div>
+<div id="fixed-list"></div>
+<h3 style="font-size:16px;margin:18px 0 4px">自由添加事项</h3>
+<p class="hint">固定项之外的事写在这里。选一个正式动词开头，后面只填关键词即可，如“篮球赛现场拍摄，整理照片80余张”。</p>
+<div id="free-list"></div>
+<button type="button" class="btn small" id="btn-add-free">＋ 添加一项</button>
+<div class="field hidden" id="wrap-highlights" style="margin-top:16px">
+<label class="f" for="in-highlights">完成情况与亮点（一行一项，可选）</label>
+<textarea id="in-highlights" placeholder="如：班会到会38/40人，任务均按时完成"></textarea>
+</div>
+<div class="field hidden" id="wrap-data" style="margin-top:16px">
+<label class="f" for="in-data">本周数据一览（一行一项，可选）</label>
+<textarea id="in-data" placeholder="如：推文发布：3篇&#10;总阅读量：3200次"></textarea>
+</div>
+</section>
+
+<!-- 5 问题与下周 -->
+<section class="card" aria-labelledby="h-next">
+<h2 id="h-next"><span class="no">5</span>问题与下周计划</h2>
+<p class="hint">问题写具体、带数字；下周计划带上责任人和完成时间，更好落地。</p>
+<div class="field">
+<label class="f" for="in-problems">存在问题（一行一项）</label>
+<textarea id="in-problems" placeholder="如：1篇推文阅读量偏低&#10;2人晚自习迟到"></textarea>
+</div>
+<div class="field">
+<label class="f" for="in-improve">改进措施（一行一项，可选）</label>
+<textarea id="in-improve" placeholder="如：下周优化推文选题和标题封面，观察阅读数据变化"></textarea>
+</div>
+<label class="f">下周工作计划</label>
+<div id="next-list"></div>
+<button type="button" class="btn small" id="btn-add-next">＋ 添加一项计划</button>
+<div class="field" style="margin-top:16px">
+<label class="f" for="in-support" id="lab-support">需要支持 / 建议（可选）</label>
+<textarea id="in-support" placeholder="需要辅导员协调、班委配合或学院资源的事，没有就不填"></textarea>
+</div>
+<div class="field hidden" id="wrap-attach">
+<label class="f" for="in-attach">附件清单（可选）</label>
+<textarea id="in-attach" placeholder="如：活动照片、推文链接、统计表格，一行一项"></textarea>
+</div>
+</section>
+
+
+<div class="btnrow" style="margin-bottom:16px">
+<button type="button" class="btn ghost small" id="btn-example">填入示例看看</button>
+<button type="button" class="btn ghost small" id="btn-clear-week">清空本周填写</button>
+</div>
+</div>
+
+<!-- 预览 -->
+<div class="preview-col" id="preview-col">
+<div class="card" style="padding:16px">
+<h2 style="font-size:17px"><span class="no">✓</span>生成与复制</h2>
+<div class="btnrow" style="margin-top:6px">
+<button type="button" class="btn seal big" id="btn-ai-generate">AI 一键生成</button>
+</div>
+<div class="btnrow">
+<button type="button" class="btn" id="btn-generate">填空生成（本地模板）</button>
+</div>
+<div class="btnrow">
+<button type="button" class="btn" id="btn-copy">一键复制全文</button>
+<button type="button" class="btn" id="btn-copy-material">复制素材去 AI 润色</button>
+<button type="button" class="btn ghost" id="btn-download">下载.txt</button>
+</div>
+<p class="status" id="gen-status"></p>
+</div>
+<article class="paper" id="paper" aria-live="polite"></article>
+<p class="wordcount" id="wordcount"></p>
+<div class="card hidden" id="edit-wrap" style="margin-top:14px">
+<label class="f" for="output-edit" style="font-size:15px;color:var(--ink)">成品可直接修改，改完再复制</label>
+<textarea id="output-edit"></textarea>
+</div>
+<div class="checklist hidden" id="checklist"></div>
+<details class="card" id="history-card" style="margin-top:14px">
+<summary>历史记录</summary>
+<div class="body">
+<p class="note" style="margin-top:0">历次生成的总结保存在这台设备的浏览器里，换设备或清浏览器缓存会丢失，重要的请导出备份。</p>
+<div id="history-list"></div>
+<div class="btnrow">
+<button type="button" class="btn small" id="btn-export-history">导出全部记录为文本文件</button>
+</div>
+</div>
+</details>
+</div>
+</div>
+
+<footer>填写内容、历史记录保存在这台设备的浏览器里，下次打开自动恢复；清浏览器缓存会丢失，重要的总结请导出备份。</footer>
+</div>
+
+<div class="bottombar">
+<button type="button" class="btn seal" id="btn-ai-generate-m">AI 一键生成</button>
+<button type="button" class="btn" id="btn-copy-m">复制全文</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ============ 职务与固定项句式模板 ============ */
+/* 模板中 [字段] 为填空位；只勾选确认的项才会进入总结 */
+var CATEGORIES = [
+{ id:"class", name:"班干部", type:"class"},
+{ id:"dept", name:"学生会部门", type:"dept"},
+{ id:"other", name:"团委 / 社团", type:"dept"}
+];
+var ROLES = [
+/* ---- 班干部 ---- */
+{cat:"class",name:"班长",fixed:[
+["传达通知","及时传达[通知事项]等通知，通过[传达方式，如班级群/班会]同步至全班同学，并提醒按时完成。"],
+["组织班会","组织召开班会，到会[到会人数]/[班级总人数]人，传达[班会主题]等事项。"],
+["考勤统计","完成本周考勤统计，到课率[到课率]，迟到[迟到人数]人、缺勤[缺勤人数]人，已逐一核实并登记。"],
+["班委分工","协调班委分工，明确[分工事项]等任务的负责人及完成时间，跟进落实情况。"],
+["活动报名与材料收集","组织[活动名称]报名与材料收集，共收到[份数]份，已核对后按时上报。"]]},
+{cat:"class",name:"副班长",fixed:[
+["协助班长","积极配合班长开展[协助事项]等工作，协助推进班级日常事务落实。"],
+["考勤与请假登记","完成考勤与请假登记，请假[请假人数]人次，相关情况已及时同步班长及辅导员。"],
+["活动组织","协助组织[活动名称]，参与同学[参与人数]人，做好现场签到与秩序维护。"],
+["同学问题收集反馈","收集同学反映的[问题事项]等问题[问题数量]项，已汇总反馈并跟进处理进度。"]]},
+{cat:"class",name:"团支书",fixed:[
+["团课学习","组织开展团课学习，主题为[团课主题]，到会团员[到会人数]/[团员总数]人。"],
+["团日活动","组织开展团日活动[活动名称]，参与[参与人数]人，活动材料已整理归档。"],
+["青年大学习","督促全班完成青年大学习，本周完成[完成人数]/[应完成人数]人，完成率[完成率]。"],
+["思想动态","关注同学思想动态，通过[了解方式]了解[关注事项]等情况，并按要求做好记录。"],
+["团员统计","完成团员统计核对，在册团员[团员人数]人，信息变更[变更人数]人，已同步更新台账。"],
+["推优入党","推进推优入党工作，收到申请[申请份数]份，按程序完成[已完成环节]等环节。"]]},
+{cat:"class",name:"学习委员",fixed:[
+["课堂考勤","完成课堂考勤记录，到课[到课人数]/[班级总人数]人，迟到[迟到人数]人，已向任课老师反馈。"],
+["收作业 / 报名表","收齐[作业或报名表名称]共[份数]份，核对无误后按时提交。"],
+["转发学习资料","转发[学习资料名称]等学习资料[资料数量]份至班级群，并提醒同学及时查收。"],
+["反馈任课老师要求","及时传达[任课老师要求]等教学要求，提醒同学按时完成相关任务。"],
+["学情反馈","收集学情反馈[反馈条数]条，涉及[反馈事项]等方面，已汇总反馈至任课老师。"]]},
+{cat:"class",name:"生活委员",fixed:[
+["班费收支","完成班费收支登记，本周支出[支出金额]元，用于[支出用途]，明细已在班级群公示。"],
+["宿舍卫生检查","组织宿舍卫生检查，检查宿舍[宿舍间数]间，优秀[优秀间数]间、待整改[待整改间数]间，已提醒整改。"],
+["生活设施报修","跟进生活设施报修[报修数量]项，涉及[报修事项]，已完成维修[完成数量]项。"],
+["困难同学帮扶","关注困难同学情况，联系[联系人数]人，协助解决[帮扶事项]等问题。"],
+["失物招领","发布失物招领信息[信息条数]条，成功认领[认领数量]件。"]]},
+{cat:"class",name:"文体委员",fixed:[
+["活动报名","组织[活动名称]报名，报名同学[报名人数]人，名单已汇总上报。"],
+["节目 / 运动员选拔","开展[选拔事项]选拔，参与[参与人数]人，确定入选[入选人数]人。"],
+["场地协调","协调[活动名称]场地[场地名称]，确认使用时间为[使用时间]，保障活动开展。"],
+["参与人数统计","统计[活动名称]参与人数共[参与人数]人，相关数据已整理上报。"]]},
+{cat:"class",name:"纪检委员",fixed:[
+["考勤","完成本周考勤检查[检查次数]次，到课率[到课率]，迟到[迟到人数]人，已登记提醒。"],
+["晚归 / 请假登记","完成晚归与请假登记，晚归[晚归人数]人、请假[请假人数]人次，均已核实记录。"],
+["纪律提醒","围绕[纪律事项]开展纪律提醒[提醒次数]次，通过班级群同步相关要求。"],
+["问题上报","发现并上报[问题事项]等问题[问题数量]项，已跟进处理结果。"]]},
+{cat:"class",name:"组织委员",fixed:[
+["团员组织关系","办理团员组织关系[办理事项]，涉及团员[人数]人，相关材料已核对提交。"],
+["活动人员组织","组织[活动名称]人员安排，参与[参与人数]人，明确分工并做好签到统计。"],
+["会议记录","完成[会议名称]会议记录，整理会议纪要[份数]份并同步相关同学。"],
+["材料归档","整理归档[材料名称]等材料[份数]份，完善班级工作台账。"]]},
+{cat:"class",name:"宣传委员",fixed:[
+["班级推文 / 海报","完成班级推文/海报制作[数量]篇（张），主题为[主题]，已按时发布/张贴。"],
+["活动拍照","完成[活动名称]现场拍摄，整理照片[照片数量]张，已同步至班级相册。"],
+["班级群宣传","在班级群发布[宣传事项]等宣传信息[信息条数]条，提醒同学积极参与。"],
+["黑板报","完成黑板报更新，主题为[黑板报主题]，由[参与同学]共同完成。"]]},
+{cat:"class",name:"心理委员",fixed:[
+["同学心理动态关注","关注同学心理动态，通过日常交流了解[关注事项]等情况，做好记录与陪伴支持。"],
+["心理活动组织","组织心理主题活动[活动名称]，参与同学[参与人数]人，活动材料已整理归档。"],
+["异常情况上报","发现异常情况[数量]例，已第一时间上报辅导员并配合跟进。"],
+["心理知识宣传","宣传心理健康知识，发布[宣传主题]相关内容[条数]条，引导同学关注心理健康。"]]},
+{cat:"class",name:"劳动委员",fixed:[
+["卫生值日安排","安排本周卫生值日，排班[排班人数]人次，明确值日区域与完成标准。"],
+["教室卫生检查","开展教室卫生检查[检查次数]次，发现[问题事项]等问题，已提醒值日同学整改。"],
+["劳动实践组织","组织劳动实践[活动名称]，参与同学[参与人数]人，完成[劳动内容]等任务。"]]},
+/* ---- 学生会部门 ---- */
+{cat:"dept",name:"办公室",fixed:[
+["材料回收与归档","完成[材料名称]回收与归档，回收材料[份数]份，已分类整理并登记台账。"],
+["会议记录","完成[会议名称]会议记录，整理会议纪要[份数]份并下发相关部门。"],
+["值班安排","安排本周值班[值班人数]人次，明确值班时间与职责，值班记录已汇总。"],
+["通知下发","下发[通知事项]等通知[通知条数]条，并跟进各部门查收反馈。"],
+["物资管理","完成物资清点与借还登记，借出物资[借出数量]件、归还[归还数量]件，台账同步更新。"]]},
+{cat:"dept",name:"组织部",fixed:[
+["干部考核","推进干部考核工作，完成[考核事项]，涉及干部[人数]人，考核材料已汇总。"],
+["活动人员调配","调配[活动名称]工作人员[人数]人，明确岗位分工并做好现场统筹。"],
+["档案管理","整理干部档案[档案份数]份，核对[核对事项]等信息，完善档案台账。"],
+["培训组织","组织开展[培训名称]培训，参与干部[参与人数]人，培训材料已整理归档。"]]},
+{cat:"dept",name:"宣传部",fixed:[
+["推文发布","完成公众号推文发布[篇数]篇，总阅读量[总阅读量]次。"],
+["海报设计","完成[活动名称]海报设计[张数]张，并完成张贴/线上发布。"],
+["活动拍摄","完成[活动名称]现场拍摄，整理照片[照片数量]张，已同步至部门共享相册。"],
+["新媒体运营","运营[新媒体平台]账号，发布内容[发布条数]条，新增关注[新增关注数]人。"],
+["阅读量统计","统计本周推文阅读数据，总阅读量[总阅读量]次，其中[推文主题]阅读量[单篇阅读量]次。"]]},
+{cat:"dept",name:"学习部",fixed:[
+["晚自习检查","组织开展晚自习检查[检查次数]次，覆盖[班级数]个班，迟到[迟到人数]人，已登记并提醒。"],
+["课堂考勤抽查","开展课堂考勤抽查[抽查次数]次，覆盖[班级数]个班，到课率[到课率]，抽查结果已汇总上报。"],
+["学风活动","组织开展学风建设活动[活动名称]，参与学生[参与人数]人，活动材料已整理归档。"],
+["学习经验分享","组织学习经验分享活动，邀请[分享嘉宾或同学]分享[分享主题]，参与学生[参与人数]人。"]]},
+{cat:"dept",name:"文艺部",fixed:[
+["晚会筹备","推进[晚会名称]筹备工作，完成[筹备事项]等任务，跟进各环节落实进度。"],
+["节目排练","组织节目排练[排练次数]次，参与演员[参与人数]人，节目单已更新至[节目数量]个节目。"],
+["活动场次与参与人数","开展文艺活动[活动场次]场，累计参与学生[参与人数]人，活动材料已整理归档。"]]},
+{cat:"dept",name:"体育部",fixed:[
+["体育赛事组织","组织开展[赛事名称]，参赛队伍/学生[参赛数量]支（人），完成[赛事环节]等工作。"],
+["运动员选拔","开展[项目名称]运动员选拔，报名[报名人数]人，确定入选[入选人数]人。"],
+["晨跑 / 体测协助","协助晨跑/体测工作，参与学生[参与人数]人，完成签到统计与现场秩序维护。"],
+["器材管理","完成体育器材清点与借还登记，借出[借出数量]件、归还[归还数量]件。"]]},
+{cat:"dept",name:"生活部",fixed:[
+["宿舍卫生检查","组织宿舍卫生检查，检查宿舍[宿舍间数]间，优秀[优秀间数]间、待整改[待整改间数]间，已反馈整改。"],
+["食堂意见反馈","收集食堂意见反馈[反馈条数]条，涉及[反馈事项]等方面，已汇总反馈至相关部门。"],
+["失物招领","发布失物招领信息[信息条数]条，成功认领[认领数量]件。"],
+["生活服务活动","组织开展生活服务活动[活动名称]，服务学生[服务人数]人，活动材料已整理归档。"]]},
+{cat:"dept",name:"纪检部",fixed:[
+["活动考勤","完成[活动名称]活动考勤，应到[应到人数]人、实到[实到人数]人，迟到[迟到人数]人，已登记反馈。"],
+["纪律检查","开展纪律检查[检查次数]次，覆盖[检查范围]，发现问题[问题数量]项，已提醒整改。"],
+["晚归抽查","开展晚归抽查[抽查次数]次，抽查宿舍[宿舍间数]间，晚归[晚归人数]人，已登记上报。"]]},
+{cat:"dept",name:"外联部",fixed:[
+["赞助联系","联系赞助商家[商家数量]家，围绕[活动名称]沟通赞助事宜，已达成意向[意向数量]家。"],
+["校外合作对接","对接校外合作单位[单位名称]，就[合作事项]进行沟通，跟进合作落实进度。"],
+["活动经费支持","落实[活动名称]经费支持[经费金额]元，用于[经费用途]，相关票据已整理归档。"]]},
+{cat:"dept",name:"志愿服务部",fixed:[
+["志愿活动组织","组织开展志愿活动[活动名称]，参与志愿者[参与人数]人，累计服务时长[服务时长]小时。"],
+["志愿者招募与时长统计","完成志愿者招募[招募人数]人，统计本周志愿服务时长[服务时长]小时并完成登记。"],
+["公益服务","开展公益服务活动[活动名称]，服务对象[服务人数]人，活动材料已整理归档。"]]},
+{cat:"dept",name:"权益部",fixed:[
+["同学权益问题收集","收集同学权益问题[问题数量]项，涉及[问题事项]等方面，已分类整理。"],
+["座谈会组织","组织召开权益座谈会，参与学生代表[参与人数]人，收集意见建议[意见条数]条。"],
+["问题反馈跟进","跟进权益问题反馈，已反馈[已反馈数量]项、解决[已解决数量]项，剩余事项持续跟进。"]]},
+{cat:"dept",name:"学术部",fixed:[
+["讲座组织","组织开展[讲座主题]讲座，邀请[主讲嘉宾]主讲，参与学生[参与人数]人。"],
+["学术竞赛报名","组织[竞赛名称]报名，报名学生[报名人数]人，报名材料已核对上报。"],
+["科研项目对接","对接科研项目[项目名称]，完成[对接事项]等工作，跟进项目推进进度。"]]},
+{cat:"dept",name:"实践部",fixed:[
+["社会实践组织","组织开展社会实践活动[活动名称]，参与学生[参与人数]人，实践材料已整理归档。"],
+["实习信息发布","发布实习信息[信息条数]条，涉及[实习单位或岗位]等岗位，并提醒学生及时报名。"],
+["校企对接","对接合作企业[企业名称]，就[对接事项]进行沟通，跟进合作落实进度。"]]},
+/* ---- 团委 / 社团 ---- */
+{cat:"other",name:"团委组织部",fixed:[
+["团员发展","推进团员发展工作，完成[发展环节]等环节，涉及学生[人数]人，材料已核对归档。"],
+["推优","开展推优入党工作，收到申请[申请份数]份，按程序完成[已完成环节]。"],
+["团支部考核","开展团支部考核，考核支部[支部数量]个，完成[考核事项]，结果已汇总。"],
+["智慧团建维护","维护智慧团建系统，更新团员信息[更新人数]人，处理组织关系转接[转接人数]人。"]]},
+{cat:"other",name:"社团部",fixed:[
+["社团活动审批","审批社团活动申请[申请数量]项，其中[活动名称]等活动已完成审批备案。"],
+["社团考核","开展社团考核，考核社团[社团数量]个，完成[考核事项]，考核材料已汇总。"],
+["招新组织","组织社团招新工作，参与社团[社团数量]个，报名学生[报名人数]人，名单已汇总。"]]},
+{cat:"other",name:"青年志愿者协会",fixed:[
+["志愿项目运营","运营志愿项目[项目名称]，本周开展活动[活动次数]次，参与志愿者[参与人数]人。"],
+["志愿者培训","组织志愿者培训，主题为[培训主题]，参与志愿者[参与人数]人。"],
+["服务时长认证","完成志愿服务时长认证，认证志愿者[认证人数]人，累计时长[服务时长]小时。"]]}
+];
+var VERBS = ["组织开展","完成","积极配合","及时跟进","汇总上报","协调推进","督促落实","查漏补缺","（不用动词）"];
+var FREE_CATS = ["常规工作","重点工作","临时工作"];
+var ROLE_EXAMPLES = {
+"班长":"勾「组织班会」填到会 38/40 人、主题安全教育；问题写「2人迟到」这种具体数字即可。",
+"副班长":"勾「考勤与请假登记」填请假 3 人次；自由事项可选「积极配合」写协助班长收集材料。",
+"团支书":"勾「青年大学习」填完成 35/40 人、完成率 87.5%；团日活动填名称和参与人数。",
+"学习委员":"勾「收作业 / 报名表」填高数作业、40 份；学情反馈写条数和涉及事项。",
+"生活委员":"勾「宿舍卫生检查」填检查 12 间、优秀 3 间、待整改 1 间。",
+"文体委员":"勾「活动报名」填篮球赛、报名 12 人；选拔填参与和入选人数。",
+"纪检委员":"勾「考勤」填检查 5 次、到课率 95%、迟到 2 人。",
+"组织委员":"勾「会议记录」填班委会、纪要 1 份；归档填材料名称和份数。",
+"宣传委员":"勾「班级推文 / 海报」填 1 篇、主题班会风采；拍照填活动名称和照片张数。",
+"心理委员":"勾「心理知识宣传」填主题压力调节、2 条；动态关注只写事实，不写同学隐私细节。",
+"劳动委员":"勾「教室卫生检查」填 3 次、问题如讲台粉笔灰未清理。",
+"办公室":"勾「材料回收与归档」填报名表、38 份；通知下发填事项和条数。",
+"组织部":"勾「培训组织」填新干事培训、参与 45 人；考核填事项和涉及人数。",
+"宣传部":"勾「推文发布」填 3 篇、总阅读量 3200 次；活动拍摄填篮球赛、80余张。",
+"学习部":"勾「晚自习检查」填 4 次、覆盖 6 个班、迟到 3 人。",
+"文艺部":"勾「节目排练」填排练 3 次、演员 28 人、节目 12 个。",
+"体育部":"勾「体育赛事组织」填篮球赛、参赛 8 支、完成小组赛。",
+"生活部":"勾「宿舍卫生检查」填 60 间、优秀 10 间、待整改 5 间。",
+"纪检部":"勾「晚归抽查」填 2 次、抽查 40 间、晚归 3 人。",
+"外联部":"勾「赞助联系」填商家 5 家、迎新晚会、达成意向 2 家。",
+"志愿服务部":"勾「志愿活动组织」填社区清扫、志愿者 20 人、服务时长 40 小时。",
+"权益部":"勾「同学权益问题收集」填 6 项、食堂排队和宿舍热水等事项。",
+"学术部":"勾「讲座组织」填考研经验分享、主讲嘉宾、参与 80 人。",
+"实践部":"勾「实习信息发布」填 5 条、本地企业行政岗等岗位。",
+"团委组织部":"勾「智慧团建维护」填更新信息 30 人、组织关系转接 5 人。",
+"社团部":"勾「社团活动审批」填 8 项、如街舞社专场等活动。",
+"青年志愿者协会":"勾「志愿项目运营」填图书馆整理、开展 2 次、志愿者 15 人。"
+};
+var CN_NUM = ["一","二","三","四","五","六","七","八","九","十"];
+
+/* ============ 状态与本地保存 ============ */
+var LS_KEY = "weekly-summary-v1";
+function blankState(){
+return { cat:"class", role:"班长", week:"", name:"", org:"", start:"", end:"",
+lastWeek:"", highlights:"", data:"", problems:"", improve:"", support:"", attach:"",
+fixed:{}, free:[{verb:"组织开展",text:"",cat:"重点工作"}],
+next:[{text:"",owner:"",due:""}],
+output:"", outputHtml:"", checklist:[], lastNextPlan:[], lastNextWhen:"", closure:[], history:[]};
+}
+var state = blankState();
+try{
+var saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+if(saved && typeof saved === "object"){ for(var k in state){ if(k in saved) state[k]=saved[k];}}
+}catch(e){}
+
+if((!state.closure || !state.closure.length) && state.lastNextPlan && state.lastNextPlan.length){
+state.closure = state.lastNextPlan.map(function(t){ return {text:t,status:"",note:""}; });
+}
+if(!state.history) state.history=[];
+var saveTimer = null;
+function save(){
+clearTimeout(saveTimer);
+saveTimer = setTimeout(function(){
+try{ localStorage.setItem(LS_KEY, JSON.stringify(state));}catch(e){}
+}, 250);
+}
+
+/* ============ 工具 ============ */
+function $(id){ return document.getElementById(id);}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function lines(s){ return String(s||"").split(/\n+/).map(function(x){return x.trim();}).filter(Boolean);}
+function roleObj(){ return ROLES.filter(function(r){return r.name===state.role;})[0] || ROLES[0];}
+function roleType(){ var c=CATEGORIES.filter(function(x){return x.id===roleObj().cat;})[0]; return c?c.type:"class";}
+function fieldsOf(tpl){
+var out=[], m, re=/\[([^\]]+)\]/g;
+while((m=re.exec(tpl))!==null){ if(out.indexOf(m[1])<0) out.push(m[1]);}
+return out;
+}
+function fillTpl(tpl, values){
+return tpl.replace(/\[([^\]]+)\]/g,function(_,f){
+var v = values && values[f]? String(values[f]).trim(): "";
+return v || "____";
+});
+}
+function variantTpl(tpl, v){
+if(!v) return tpl;
+var out=tpl;
+var endSwaps = v===1
+? [["已整理归档","相关材料已整理归档"],["已登记并提醒","相关情况已登记并提醒"],["已汇总上报","已汇总后上报"],["已同步至","已同步到"],["已提醒整改","已提醒相关同学整改"],["已核对后按时上报","核对无误后已按时上报"]]
+: [["已整理归档","已归档保存"],["已登记并提醒","已登记提醒到位"],["已汇总上报","已汇总后上报"],["已同步至","已同步到"],["已反馈整改","已反馈并督促整改"],["跟进落实情况","持续跟进落实"]];
+endSwaps.forEach(function(p){ out=out.replace(p[0],p[1]); });
+if(v===2) return "按本周计划，"+out;
+var startSwaps=[["组织开展","开展"],["组织召开","召开"],["完成本周","已完成"],["安排本周","统筹安排"],["完成","已完成"],["及时","第一时间"],["积极配合","配合"],["推进","持续推进"],["关注","密切关注"],["安排","统筹安排"],["协调","统筹协调"],["收集","汇总收集"],["统计","汇总统计"],["跟进","持续跟进"],["对接","主动对接"],["联系","主动联系"],["组织","组织开展"]];
+for(var i=0;i<startSwaps.length;i++){
+if(out.indexOf(startSwaps[i][0])===0){ out=startSwaps[i][1]+out.slice(startSwaps[i][0].length); break; }
+}
+return "本周"+out;
+}
+function fixedState(roleName,label){
+if(!state.fixed[roleName]) state.fixed[roleName]={};
+if(!state.fixed[roleName][label]) state.fixed[roleName][label]={on:false,values:{},variant:null};
+return state.fixed[roleName][label];
+}
+function checkedSentences(){
+var r=roleObj(), out=[];
+r.fixed.forEach(function(item){
+var st=fixedState(r.name,item[0]);
+if(st.on) out.push({label:item[0], text:fillTpl(variantTpl(item[1],st.variant||0),st.values), values:st.values, tpl:item[1]});
+});
+return out;
+}
+function freeSentences(){
+return state.free.filter(function(f){return f.text && f.text.trim();}).map(function(f){
+var t=f.text.trim(), v=(f.verb && f.verb!=="（不用动词）")?f.verb:"";
+var s = (v && t.indexOf(v)!==0)? v+t: t;
+if(!/[。！？；]$/.test(s)) s+="。";
+return {text:s, cat:f.cat||"重点工作"};
+});
+}
+function fmtDate(d){
+if(!d) return "";
+var p=d.split("-"); if(p.length!==3) return d;
+return parseInt(p[1],10)+"月"+parseInt(p[2],10)+"日";
+}
+function dateRange(){
+if(state.start && state.end) return fmtDate(state.start)+"—"+fmtDate(state.end);
+if(state.start) return fmtDate(state.start)+"起";
+if(state.end) return "至"+fmtDate(state.end);
+return "";
+}
+function toast(msg){
+var t=$("toast"); t.textContent=msg; t.classList.add("show");
+clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove("show");},2600);
+}
+function copyText(text, okMsg){
+function fallback(){
+var ta=document.createElement("textarea");
+ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+document.body.appendChild(ta); ta.select();
+var ok=false;
+try{ ok=document.execCommand("copy");}catch(e){}
+document.body.removeChild(ta);
+toast(ok?okMsg:"复制失败，请长按预览文字手动复制");
+}
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(function(){toast(okMsg);},fallback);
+}else fallback();
+}
+
+/* ============ 填空生成 ============ */
+function buildSummary(){
+var r=roleObj(), type=roleType();
+var week = state.week? String(state.week).trim(): "X";
+var org = state.org.trim();
+var range = dateRange();
+var sections=[]; /* {title, blocks:[{sub, items:[], paras:[]}]} */
+var omitted=[], placeholders=[];
+if(!state.week) placeholders.push("周次未填，标题用“第X周”占位");
+if(!state.name.trim()) placeholders.push("姓名/汇报人未填");
+if(!range) placeholders.push("日期范围未填");
+
+var lastItems = lines(state.lastWeek).map(function(s){ return /[。；]$/.test(s)?s:s+"。";});
+if(lastItems.length) sections.push({title:"上周计划完成情况",blocks:[{items:lastItems}]});
+else omitted.push("上周计划完成情况（未填写）");
+
+var fixed = checkedSentences(), free = freeSentences();
+fixed.forEach(function(f){
+fieldsOf(f.tpl).forEach(function(fd){
+if(!f.values[fd] ||!String(f.values[fd]).trim())
+placeholders.push("固定项「"+f.label+"」的「"+fd+"」未填，已用 ____ 占位");
+});
+});
+
+if(type==="class"){
+var work = fixed.map(function(f){return f.text;}).concat(free.map(function(f){return f.text;}));
+if(work.length) sections.push({title:"本周主要工作",blocks:[{items:work}]});
+else omitted.push("本周主要工作（未勾选固定项、未添加事项）");
+var hl=lines(state.highlights);
+if(hl.length) sections.push({title:"完成情况与亮点",blocks:[{paras:hl}]});
+else omitted.push("完成情况与亮点（未填写）");
+}else{
+var routine = fixed.map(function(f){return f.text;})
+.concat(free.filter(function(f){return f.cat==="常规工作";}).map(function(f){return f.text;}));
+var key = free.filter(function(f){return f.cat==="重点工作";}).map(function(f){return f.text;});
+var temp = free.filter(function(f){return f.cat==="临时工作";}).map(function(f){return f.text;});
+var blocks=[];
+if(routine.length) blocks.push({sub:"常规工作",items:routine});
+if(key.length) blocks.push({sub:"重点工作与活动开展",items:key});
+if(temp.length) blocks.push({sub:"临时工作",items:temp});
+if(blocks.length) sections.push({title:"本周工作完成情况",blocks:blocks});
+else omitted.push("本周工作完成情况（未勾选固定项、未添加事项）");
+var data=lines(state.data);
+if(data.length) sections.push({title:"本周数据一览",blocks:[{items:data}]});
+else omitted.push("本周数据一览（未填写）");
+}
+
+var probs=lines(state.problems).map(function(s){return /[。；]$/.test(s)?s:s+"。";});
+var imps=lines(state.improve).map(function(s){return /[。；]$/.test(s)?s:s+"。";});
+if(probs.length || imps.length){
+var pb=[];
+if(probs.length) pb.push({items:probs});
+if(imps.length) pb.push({paras:imps.map(function(s){return "改进措施："+s;})});
+sections.push({title: type==="class"?"存在问题":"存在问题与不足", blocks:pb});
+}else omitted.push("存在问题（未填写）");
+
+var nextItems = state.next.filter(function(n){return n.text.trim();}).map(function(n){
+var s=n.text.trim().replace(/[。；]$/,"");
+var tail=[];
+if(n.owner.trim()) tail.push("责任人："+n.owner.trim());
+if(n.due.trim()) tail.push(n.due.trim()+"前完成");
+return s + (tail.length?("——"+tail.join("，")):"") + "。";
+});
+if(nextItems.length) sections.push({title:"下周工作计划",blocks:[{items:nextItems}]});
+else omitted.push("下周工作计划（未填写）");
+
+var sup=lines(state.support);
+if(sup.length) sections.push({title: type==="class"?"需要支持 / 建议":"需要协调或请示的事项",blocks:[{paras:sup}]});
+else omitted.push((type==="class"?"需要支持 / 建议":"需要协调或请示的事项")+"（未填写）");
+
+var title, meta="";
+if(type==="class"){
+title=(org||"XX学院XX班")+"第"+week+"周班干部工作总结"+(range?"（"+range+"）":"");
+if(!org) placeholders.push("学院班级未填，标题用“XX学院XX班”占位");
+meta="姓名/职务："+(state.name.trim()||"____")+"（"+r.name+"）";
+}else{
+title=(org||r.name)+"第"+week+"周工作总结";
+var mp=[];
+if(range) mp.push("时间："+range);
+if(state.name.trim()) mp.push("汇报人："+state.name.trim());
+meta=mp.join("　");
+}
+var attach = type==="dept"? lines(state.attach): [];
+var signParts=[];
+if(type==="dept") signParts.push(org||r.name);
+if(state.name.trim()) signParts.push(state.name.trim());
+if(state.end) signParts.push(fmtDate(state.end));
+
+/* 纯文本 */
+var txt=[title];
+if(meta) txt.push(meta);
+sections.forEach(function(sec,i){
+txt.push("");
+txt.push(CN_NUM[i]+"、"+sec.title);
+sec.blocks.forEach(function(b,bi){
+if(b.sub) txt.push("（"+CN_NUM[bi]+"）"+b.sub);
+(b.items||[]).forEach(function(it,j){ txt.push((j+1)+". "+it);});
+(b.paras||[]).forEach(function(p){ txt.push(p);});
+});
+});
+if(attach.length){ txt.push(""); txt.push("附件："+attach.join("；"));}
+if(signParts.length){ txt.push(""); txt.push(signParts.join("　"));}
+
+/* HTML 预览 */
+var html="<h3>"+esc(title)+"</h3>";
+if(meta) html+='<div class="meta">'+esc(meta)+"</div>";
+sections.forEach(function(sec,i){
+html+="<h4>"+CN_NUM[i]+"、"+esc(sec.title)+"</h4>";
+sec.blocks.forEach(function(b,bi){
+if(b.sub) html+="<h5>（"+CN_NUM[bi]+"）"+esc(b.sub)+"</h5>";
+if(b.items && b.items.length)
+html+="<ol>"+b.items.map(function(it){return "<li>"+esc(it)+"</li>";}).join("")+"</ol>";
+(b.paras||[]).forEach(function(p){ html+="<p>"+esc(p)+"</p>";});
+});
+});
+if(attach.length) html+="<p>附件："+esc(attach.join("；"))+"</p>";
+if(signParts.length) html+='<p class="sign">'+esc(signParts.join("　"))+"</p>";
+
+var checklist=[];
+checklist.push("正文中的数字与事项均来自你勾选、填写的内容；未勾选的固定项没有写入。");
+placeholders.forEach(function(p){ checklist.push(p+"，上交前记得补上。");});
+if(omitted.length) checklist.push("以下章节因未填写已整节省略："+omitted.join("、")+"。");
+return { text:txt.join("\n"), html:html, checklist:checklist, nextItems:nextItems};
+}
+
+function plainHtml(text){
+return text.split(/\n{2,}/).map(function(block,i){
+var t=block.trim(); if(!t) return "";
+if(i===0 && t.split("\n").length===1) return "<h3>"+esc(t)+"</h3>";
+return t.split("\n").map(function(line){return "<p>"+esc(line)+"</p>";}).join("");
+}).join("");
+}
+function addHistory(text, source){
+if(!text || (state.history[0] && state.history[0].text===text)) return;
+state.history.unshift({at:Date.now(), role:roleObj().name, week:state.week||"", source:source, text:text});
+if(state.history.length>50) state.history.length=50;
+}
+function renderHistory(){
+var el=$("history-list");
+if(!state.history.length){ el.innerHTML='<p class="note">还没有记录，生成一次总结后会出现在这里。</p>'; return; }
+el.innerHTML=state.history.map(function(h,i){
+var d=new Date(h.at);
+var when=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+" "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2);
+var title=(h.text.split("\n")[0]||"").slice(0,60);
+return '<div class="history-item"><div class="hm">'+esc(when)+" · "+esc(h.role)+(h.week?" · 第"+esc(h.week)+"周":"")+" · "+esc(h.source)+'</div>'+
+'<div class="ht">'+esc(title)+'</div><div class="btnrow" style="margin-top:0">'+
+'<button type="button" class="btn small" data-hview="'+i+'">查看</button>'+
+'<button type="button" class="btn small" data-hcopy="'+i+'">复制</button>'+
+'<button type="button" class="btn small ghost" data-hdel="'+i+'">删除</button></div></div>';
+}).join("");
+Array.prototype.forEach.call(el.querySelectorAll("[data-hview]"),function(b){
+b.addEventListener("click",function(){
+var h=state.history[+b.getAttribute("data-hview")]; if(!h) return;
+state.output=h.text; state.outputHtml=plainHtml(h.text);
+state.checklist=["这是历史记录中的总结，可在下方文本框修改后再复制。"];
+renderPaper(state.outputHtml); save();
+$("preview-col").scrollIntoView({behavior:"smooth"});
+});
+});
+Array.prototype.forEach.call(el.querySelectorAll("[data-hcopy]"),function(b){
+b.addEventListener("click",function(){
+var h=state.history[+b.getAttribute("data-hcopy")]; if(h) copyText(h.text,"历史总结已复制");
+});
+});
+Array.prototype.forEach.call(el.querySelectorAll("[data-hdel]"),function(b){
+b.addEventListener("click",function(){
+state.history.splice(+b.getAttribute("data-hdel"),1); renderHistory(); save();
+});
+});
+}
+function renderPaper(html){
+$("paper").innerHTML = html;
+var count = state.output.replace(/\s/g,"").length;
+$("wordcount").textContent = state.output? ("全文约 "+count+" 字"): "";
+var ew=$("edit-wrap"), oe=$("output-edit");
+if(state.output){ ew.classList.remove("hidden"); if(oe.value!==state.output) oe.value=state.output; }
+else ew.classList.add("hidden");
+var cl=$("checklist");
+if(state.checklist && state.checklist.length){
+cl.classList.remove("hidden");
+cl.innerHTML="<b>核对清单</b>（不属于正文，复制时不会带上）<ul>"+
+state.checklist.map(function(c){return "<li>"+esc(c)+"</li>";}).join("")+"</ul>";
+}else cl.classList.add("hidden");
+}
+function renderEmptyPaper(){
+$("paper").innerHTML='<div class="empty"><div class="big">成品会显示在这里</div>'+
+'选好职务、勾选本周做过的固定项、填上数字，点「AI 一键生成」即可出成品。</div>';
+$("wordcount").textContent="";
+$("edit-wrap").classList.add("hidden");
+$("checklist").classList.add("hidden");
+}
+function rememberNextPlan(nextItems){
+if(nextItems && nextItems.length){
+state.lastNextPlan = nextItems.slice();
+state.lastNextWhen = "第"+(state.week||"X")+"周生成";
+var anyMarked = state.closure && state.closure.some(function(c){return c.status;});
+if(!anyMarked){
+state.closure = nextItems.map(function(t){ return {text:t,status:"",note:""}; });
+}
+}
+}
+function doGenerate(scroll){
+var res=buildSummary();
+state.output=res.text; state.outputHtml=res.html; state.checklist=res.checklist;
+rememberNextPlan(res.nextItems); addHistory(state.output,"填空生成");
+renderPaper(res.html); renderLastPlan(); renderHistory(); save();
+setStatus("gen-status","已生成。复制全文即可上交，核对清单里的占位记得补。","ok");
+if(scroll && window.innerWidth<1024) $("preview-col").scrollIntoView({behavior:"smooth"});
+}
+
+/* ============ 复制素材去 AI 润色 ============ */
+var RULES =
+"请按以下规则，把我提供的素材写成一份可以直接上交的每周工作总结：\n"+
+"0. 口语转正式：把口语化、零散的说法改写成正式书面语，句式完整通顺，但只改说法不改事实。\n"+
+"1. 不编造（不瞎编）：不添加素材里没有的活动、数字、成果和表扬；不补没说过的原因。\n"+
+"2. 润色只改说法，不加评价：素材没说“圆满完成、反响热烈、受到一致好评”，就不要替我加上。\n"+
+"3. 固定项只写我勾选确认的，没勾选、没填写的一律不写；没有内容的章节整节省略，不留空标题。\n"+
+"4. 数字原样保留，不四舍五入、不夸大；周次、姓名、日期没给就用占位（如第X周），不要猜。\n"+
+"5. 素材里的吐槽、抱怨只提取事实正式表述，不把情绪原话写进总结；问题脱敏：涉及具体同学姓名、宿舍号等个人信息的，改成“个别同学”等概括说法，不点名。\n"+
+"6. 全文300–600字，正式书面语，每句落到具体任务或数字上；按职务模板结构排版（班干部简版或部门完整版，以素材标注为准）。\n"+
+"7. 有上周计划就做闭环：未完成的写清原因并顺延进下周计划。\n"+
+"8. 先输出正文（可直接复制上交），正文之后另附简短核对清单，说明哪些是占位待填、哪些章节因未提供已省略。核对清单不要混进正文。";
+
+function buildMaterial(){
+var r=roleObj(), type=roleType();
+var L=[];
+L.push("职务："+r.name+"（"+(type==="class"?"班干部简版：一页纸，含上周计划完成情况、本周主要工作、完成情况与亮点、存在问题、下周计划、需要支持/建议":"部门完整版：含上周计划完成情况、本周工作完成情况（分常规/重点/临时）、本周数据一览、存在问题与不足、下周工作计划、需要协调事项、附件、落款")+"）");
+if(state.week) L.push("周次：第"+state.week+"周");
+if(dateRange()) L.push("日期："+dateRange());
+if(state.name.trim()) L.push("姓名/汇报人："+state.name.trim());
+if(state.org.trim()) L.push((type==="class"?"学院班级":"组织/部门全称")+"："+state.org.trim());
+var closureMarked=(state.closure||[]).filter(function(c){return c.status;});
+if(closureMarked.length){
+var cmap={done:"已完成",partial:"部分完成",undone:"未完成",delay:"顺延下周"};
+L.push("\n【上周计划逐条状态】\n"+closureMarked.map(function(c){
+return "- "+c.text+" —— "+(cmap[c.status]||c.status)+((c.note||"").trim()?"（补充："+c.note.trim()+"）":"");
+}).join("\n"));
+}
+if(lines(state.lastWeek).length) L.push("\n【上周计划完成情况】\n"+lines(state.lastWeek).join("\n"));
+var fixed=checkedSentences();
+if(fixed.length) L.push("\n【本周固定项（已勾选确认，句式已套好，可润色说法但不要改数字）】\n"+fixed.map(function(f){return "- "+f.text;}).join("\n"));
+var free=freeSentences();
+if(free.length) L.push("\n【自由添加事项】\n"+free.map(function(f){
+return "- "+(type==="dept"?"（"+f.cat+"）":"")+f.text;}).join("\n"));
+if(type==="class" && lines(state.highlights).length)
+L.push("\n【完成情况与亮点】\n"+lines(state.highlights).join("\n"));
+if(type==="dept" && lines(state.data).length)
+L.push("\n【本周数据一览】\n"+lines(state.data).join("\n"));
+if(lines(state.problems).length) L.push("\n【存在问题】\n"+lines(state.problems).join("\n"));
+if(lines(state.improve).length) L.push("\n【改进措施】\n"+lines(state.improve).join("\n"));
+var nx=state.next.filter(function(n){return n.text.trim();});
+if(nx.length) L.push("\n【下周工作计划】\n"+nx.map(function(n){
+var s="- "+n.text.trim();
+if(n.owner.trim()) s+="（责任人："+n.owner.trim()+"）";
+if(n.due.trim()) s+="（"+n.due.trim()+"前完成）";
+return s;
+}).join("\n"));
+if(lines(state.support).length)
+L.push("\n【"+(type==="class"?"需要支持/建议":"需要协调或请示的事项")+"】\n"+lines(state.support).join("\n"));
+if(type==="dept" && lines(state.attach).length)
+L.push("\n【附件清单】\n"+lines(state.attach).join("\n"));
+return L.join("\n\n");
+}
+function hasMaterial(){
+return checkedSentences().length || freeSentences().length ||
+lines(state.lastWeek).length || lines(state.problems).length ||
+state.next.some(function(n){return n.text.trim();}) ||
+(state.closure||[]).some(function(c){return c.status;});
+}
+/* ============ AI 一键生成（同源转发接口） ============ */
+var aiBusy=false;
+function setAiBusy(busy){
+aiBusy=busy;
+["btn-ai-generate","btn-ai-generate-m"].forEach(function(id){
+var b=$(id); if(!b) return;
+b.disabled=busy;
+b.textContent=busy?"AI 生成中…":"AI 一键生成";
+});
+}
+function fallbackLocal(scroll){
+var res=buildSummary();
+state.output=res.text; state.outputHtml=res.html; state.checklist=res.checklist;
+rememberNextPlan(res.nextItems); addHistory(state.output,"本地模板生成（AI不可用）");
+renderPaper(res.html); renderLastPlan(); renderHistory(); save();
+setStatus("gen-status","AI 暂时不可用，已用本地模板生成。核对清单里的占位记得补，复制全文即可上交。","err");
+toast("AI 暂时不可用，已用本地模板生成");
+if(scroll && window.innerWidth<1024) $("preview-col").scrollIntoView({behavior:"smooth"});
+}
+function doAiGenerate(scroll){
+if(aiBusy) return;
+if(!hasMaterial()){
+setStatus("gen-status","素材还是空的：先勾选本周做过的固定项、填上数字，或添加几项事项，再点 AI 一键生成。","err");
+toast("先填一点本周素材再生成");
+return;
+}
+setAiBusy(true);
+setStatus("gen-status","正在 AI 生成，请稍等，一般十几秒…","");
+var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+var timer=ctrl?setTimeout(function(){ctrl.abort();},90000):null;
+fetch("/api/polish",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+material:buildMaterial(),
+role:roleObj().name,
+template:roleType()==="class"?"班干部简版":"部门完整版",
+rules:RULES
+}),
+signal:ctrl?ctrl.signal:undefined
+}).then(function(resp){
+return resp.text().then(function(text){
+var data=null;
+try{ data=JSON.parse(text); }catch(e){}
+if(!resp.ok || !data || data.error || !String(data.text||"").trim()){
+throw new Error(data && data.error ? String(data.error) : ("接口返回异常（"+resp.status+"）"));
+}
+return String(data.text).trim();
+});
+}).then(function(content){
+var parts=content.split(/^-{2,}核对清单-{2,}$/m);
+var body=(parts[0]||"").trim();
+var extra=(parts[1]||"").trim();
+if(!body) throw new Error("AI 返回了空内容");
+state.output=body;
+state.outputHtml=plainHtml(body);
+state.checklist=["这是 AI 一键生成的成品，上交前请逐项核对数字、姓名和日期，确认没有把没做过的事写进去。"];
+if(extra) lines(extra).forEach(function(l){
+state.checklist.push(l.replace(/^[-·•\d.、\s]+/,""));
+});
+rememberNextPlan(buildSummary().nextItems);
+addHistory(state.output,"AI一键生成");
+renderPaper(state.outputHtml); renderLastPlan(); renderHistory(); save();
+setStatus("gen-status","AI 已生成。核对一遍数字，点「一键复制全文」即可上交。","ok");
+if(scroll && window.innerWidth<1024) $("preview-col").scrollIntoView({behavior:"smooth"});
+}).catch(function(){
+fallbackLocal(scroll);
+}).then(function(){
+if(timer) clearTimeout(timer);
+setAiBusy(false);
+});
+}
+function setStatus(id,msg,cls){
+var el=$(id); el.textContent=msg; el.className="status"+(cls?" "+cls:"");
+}
+/* ============ 渲染表单 ============ */
+function renderCats(){
+$("cat-tabs").innerHTML=CATEGORIES.map(function(c){
+return '<button type="button" role="tab" data-cat="'+c.id+'" aria-selected="'+(state.cat===c.id)+'">'+c.name+"</button>";
+}).join("");
+Array.prototype.forEach.call($("cat-tabs").querySelectorAll("button"),function(b){
+b.addEventListener("click",function(){
+state.cat=b.getAttribute("data-cat");
+var first=ROLES.filter(function(r){return r.cat===state.cat;})[0];
+if(first && roleObj().cat!==state.cat) state.role=first.name;
+renderCats(); renderRoles(); renderRoleDependent(); save();
+});
+});
+}
+function renderRoles(){
+var list=ROLES.filter(function(r){return r.cat===state.cat;});
+$("role-chips").innerHTML=list.map(function(r){
+return '<button type="button" class="chip" data-role="'+esc(r.name)+'" aria-pressed="'+(state.role===r.name)+'">'+esc(r.name)+"</button>";
+}).join("");
+Array.prototype.forEach.call($("role-chips").querySelectorAll("button"),function(b){
+b.addEventListener("click",function(){
+state.role=b.getAttribute("data-role");
+renderRoles(); renderRoleDependent(); save();
+});
+});
+}
+function renderFixed(){
+var r=roleObj();
+$("fixed-list").innerHTML=r.fixed.map(function(item){
+var st=fixedState(r.name,item[0]);
+var tplHtml=esc(variantTpl(item[1],st.variant||0)).replace(/\[([^\]]+)\]/g,"<b>__</b>");
+var fields=fieldsOf(item[1]).map(function(f){
+return '<label>'+esc(f)+'<input type="text" data-label="'+esc(item[0])+'" data-field="'+esc(f)+
+'" value="'+esc(st.values[f]||"")+'" placeholder="填'+esc(f)+'"></label>';
+}).join("");
+return '<div class="fixed-item'+(st.on?" on":"")+'">'+
+'<label class="fixed-head"><input type="checkbox" data-label="'+esc(item[0])+'"'+(st.on?" checked":"")+'>'+
+'<span><span class="lab">'+esc(item[0])+'</span><div class="tpl">'+tplHtml+"</div></span></label>"+
+'<div class="fixed-fields"><label>句式说法<select data-variant="'+esc(item[0])+'">'+
+[0,1,2].map(function(v){return '<option value="'+v+'"'+((st.variant||0)===v?" selected":"")+">句式"+(v+1)+"</option>";}).join("")+
+"</select></label>"+fields+"</div></div>";
+}).join("");
+Array.prototype.forEach.call($("fixed-list").querySelectorAll('input[type=checkbox]'),function(cb){
+cb.addEventListener("change",function(){
+var fst=fixedState(r.name,cb.getAttribute("data-label"));
+fst.on=cb.checked;
+if(cb.checked && fst.variant===null){ fst.variant=Math.floor(Math.random()*3); renderFixed(); }
+cb.closest(".fixed-item").classList.toggle("on",cb.checked);
+save();
+});
+});
+Array.prototype.forEach.call($("fixed-list").querySelectorAll("[data-variant]"),function(sel){
+sel.addEventListener("change",function(){
+var label=sel.getAttribute("data-variant");
+fixedState(r.name,label).variant=+sel.value;
+var item=r.fixed.filter(function(x){return x[0]===label;})[0];
+var tplEl=sel.closest(".fixed-item").querySelector(".tpl");
+if(item && tplEl) tplEl.innerHTML=esc(variantTpl(item[1],+sel.value)).replace(/\[([^\]]+)\]/g,"<b>__</b>");
+save();
+});
+});
+Array.prototype.forEach.call($("fixed-list").querySelectorAll(".fixed-fields input"),function(inp){
+inp.addEventListener("input",function(){
+fixedState(r.name,inp.getAttribute("data-label")).values[inp.getAttribute("data-field")]=inp.value;
+save();
+});
+});
+}
+function renderFree(){
+var type=roleType();
+$("free-list").innerHTML=state.free.map(function(f,i){
+var verbOpts=VERBS.map(function(v){
+return '<option'+(f.verb===v?" selected":"")+">"+v+"</option>";}).join("");
+var catOpts=FREE_CATS.map(function(c){
+return '<option'+(f.cat===c?" selected":"")+">"+c+"</option>";}).join("");
+return '<div class="row-item"><div class="r1">'+
+'<select data-i="'+i+'" data-k="verb" aria-label="正式动词开头">'+verbOpts+"</select>"+
+'<input type="text" data-i="'+i+'" data-k="text" value="'+esc(f.text)+'" placeholder="事项关键词，如 篮球赛现场拍摄，整理照片80余张">'+
+'<button type="button" class="del" data-del-free="'+i+'" aria-label="删除这项">✕</button></div>'+
+(type==="dept"
+? '<div class="r2"><select data-i="'+i+'" data-k="cat" aria-label="事项分类">'+catOpts+"</select><span class=\"note\" style=\"align-self:center\">常规 / 重点 / 临时，决定排版位置</span></div>"
+: "")+
+"</div>";
+}).join("");
+bindRowInputs($("free-list"),state.free,"del-free",renderFree);
+}
+function renderNext(){
+$("next-list").innerHTML=state.next.map(function(n,i){
+return '<div class="row-item"><div class="r1" style="grid-template-columns:1fr 40px">'+
+'<input type="text" data-i="'+i+'" data-k="text" value="'+esc(n.text)+'" placeholder="下周要做的事，如 发布迎新晚会预热推文">'+
+'<button type="button" class="del" data-del-next="'+i+'" aria-label="删除这项计划">✕</button></div>'+
+'<div class="r2">'+
+'<input type="text" data-i="'+i+'" data-k="owner" value="'+esc(n.owner)+'" placeholder="责任人（可选）">'+
+'<input type="text" data-i="'+i+'" data-k="due" value="'+esc(n.due)+'" placeholder="完成时间，如 周三">'+
+"</div></div>";
+}).join("");
+bindRowInputs($("next-list"),state.next,"del-next",renderNext);
+}
+function bindRowInputs(container,arr,delAttr,rerender){
+Array.prototype.forEach.call(container.querySelectorAll("[data-k]"),function(el){
+var ev = el.tagName==="SELECT"? "change": "input";
+el.addEventListener(ev,function(){
+arr[+el.getAttribute("data-i")][el.getAttribute("data-k")]=el.value; save();
+});
+});
+Array.prototype.forEach.call(container.querySelectorAll("[data-"+delAttr+"]"),function(b){
+b.addEventListener("click",function(){
+arr.splice(+b.getAttribute("data-"+delAttr),1);
+if(!arr.length) arr.push(delAttr==="del-free"?{verb:"组织开展",text:"",cat:"重点工作"}:{text:"",owner:"",due:""});
+rerender(); save();
+});
+});
+}
+function renderRoleDependent(){
+var type=roleType();
+$("lab-org").textContent = type==="class"? "学院班级": "组织 / 部门全称（可选）";
+$("in-org").placeholder = type==="class"? "如 计算机学院计科2班": "不填则用所选部门名";
+$("wrap-highlights").classList.toggle("hidden",type!=="class");
+$("wrap-data").classList.toggle("hidden",type!=="dept");
+$("wrap-attach").classList.toggle("hidden",type!=="dept");
+$("lab-support").textContent = type==="class"? "需要支持 / 建议（可选）": "需要协调或请示的事项（可选）";
+$("in-support").placeholder = type==="class"
+? "需要辅导员协调、班委配合或学院资源的事，没有就不填"
+: "需要上级或其他部门配合的事，没有就不填";
+$("role-example").textContent="填写范例（"+roleObj().name+"）："+(ROLE_EXAMPLES[roleObj().name]||"勾选本周做过的固定项，填上数字即可。");
+renderFixed(); renderFree();
+}
+var CLOSURE_OPTS=[["done","已完成"],["partial","部分完成"],["undone","未完成"],["delay","顺延下周"]];
+function renderLastPlan(){
+var has=state.closure && state.closure.length;
+$("closure-card").classList.toggle("hidden",!has);
+if(!has) return;
+$("closure-hint").textContent="这是你上次生成时写下的下周计划"+(state.lastNextWhen?"（"+state.lastNextWhen+"）":"")+"。逐条选完成情况，点下方按钮自动生成“上周计划完成情况”；未完成的会进存在问题，顺延的自动进下周计划。";
+$("closure-list").innerHTML=state.closure.map(function(c,i){
+return '<div class="closure-item"><div class="ct">'+(i+1)+". "+esc(c.text)+'</div>'+
+'<div class="closure-btns">'+CLOSURE_OPTS.map(function(o){
+return '<button type="button" data-ci="'+i+'" data-cs="'+o[0]+'" aria-pressed="'+(c.status===o[0])+'">'+o[1]+"</button>";
+}).join("")+"</div>"+
+'<input type="text" data-cnote="'+i+'" value="'+esc(c.note||"")+'" placeholder="补充说明（未完成写原因，可选）"></div>';
+}).join("");
+Array.prototype.forEach.call($("closure-list").querySelectorAll("[data-cs]"),function(b){
+b.addEventListener("click",function(){
+state.closure[+b.getAttribute("data-ci")].status=b.getAttribute("data-cs");
+renderLastPlan(); save();
+});
+});
+Array.prototype.forEach.call($("closure-list").querySelectorAll("[data-cnote]"),function(inp){
+inp.addEventListener("input",function(){
+state.closure[+inp.getAttribute("data-cnote")].note=inp.value; save();
+});
+});
+}
+function syncInputs(){
+$("in-week").value=state.week; $("in-name").value=state.name; $("in-org").value=state.org;
+$("in-start").value=state.start; $("in-end").value=state.end;
+$("in-lastweek").value=state.lastWeek; $("in-highlights").value=state.highlights;
+$("in-data").value=state.data; $("in-problems").value=state.problems;
+$("in-improve").value=state.improve; $("in-support").value=state.support;
+$("in-attach").value=state.attach;
+}
+
+/* ============ 事件 ============ */
+[["in-week","week"],["in-name","name"],["in-org","org"],["in-start","start"],["in-end","end"],
+["in-lastweek","lastWeek"],["in-highlights","highlights"],["in-data","data"],
+["in-problems","problems"],["in-improve","improve"],["in-support","support"],["in-attach","attach"]
+].forEach(function(pair){
+$(pair[0]).addEventListener("input",function(){ state[pair[1]]=this.value; save();});
+});
+$("output-edit").addEventListener("input",function(){
+state.output=this.value;
+state.outputHtml=plainHtml(state.output);
+$("paper").innerHTML=state.outputHtml;
+$("wordcount").textContent="全文约 "+state.output.replace(/\s/g,"").length+" 字";
+save();
+});
+$("btn-export-history").addEventListener("click",function(){
+if(!state.history.length){ toast("还没有历史记录可导出"); return; }
+var all=state.history.map(function(h){
+var d=new Date(h.at);
+return "===== "+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+" "+h.role+(h.week?" 第"+h.week+"周":"")+"（"+h.source+"）=====\n"+h.text;
+}).join("\n\n");
+var blob=new Blob([all],{type:"text/plain;charset=utf-8"});
+var a=document.createElement("a");
+a.href=URL.createObjectURL(blob); a.download="每周工作总结-全部记录.txt";
+document.body.appendChild(a); a.click();
+setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },400);
+toast("全部记录已导出");
+});
+$("btn-add-free").addEventListener("click",function(){
+state.free.push({verb:"组织开展",text:"",cat:"重点工作"}); renderFree(); save();
+});
+$("btn-add-next").addEventListener("click",function(){
+state.next.push({text:"",owner:"",due:""}); renderNext(); save();
+});
+function appendLines(field, inputId, newLines){
+if(!newLines.length) return;
+state[field]=state[field].trim()? state[field].trim()+"\n"+newLines.join("\n") : newLines.join("\n");
+$(inputId).value=state[field];
+}
+$("btn-apply-closure").addEventListener("click",function(){
+var unmarked=state.closure.filter(function(c){return !c.status;}).length;
+if(unmarked){ toast("还有 "+unmarked+" 条没选完成情况，选完再生成闭环"); return; }
+var lastLines=[], problemLines=[], nextAdds=[];
+state.closure.forEach(function(c){
+var core=c.text.replace(/。$/,"").split("——")[0].trim();
+var note=(c.note||"").trim();
+if(c.status==="done") lastLines.push(core+"——已完成"+(note?"，"+note:""));
+else if(c.status==="partial"){
+lastLines.push(core+"——部分完成"+(note?"，"+note:"，剩余部分下周继续推进"));
+nextAdds.push({text:core+"（继续推进）",owner:"",due:""});
+}
+else if(c.status==="undone"){
+lastLines.push(core+"——未完成，原因："+(note||"____")+"，顺延至下周");
+problemLines.push("上周计划「"+core+"」未完成，原因："+(note||"____"));
+nextAdds.push({text:core,owner:"",due:""});
+}
+else if(c.status==="delay"){
+lastLines.push(core+"——顺延至下周"+(note?"，原因："+note:""));
+nextAdds.push({text:core,owner:"",due:""});
+}
+});
+appendLines("lastWeek","in-lastweek",lastLines);
+appendLines("problems","in-problems",problemLines);
+nextAdds.forEach(function(n){
+if(!state.next.some(function(x){return x.text.trim()===n.text;})) state.next.push(n);
+});
+state.next=state.next.filter(function(n,i){ return n.text.trim() || i===state.next.length-1; });
+if(!state.next.length) state.next=[{text:"",owner:"",due:""}];
+var applied=state.closure.map(function(c){return c.text;}).join("\n");
+state.closure=[];
+if(state.lastNextPlan && state.lastNextPlan.length && state.lastNextPlan.join("\n")!==applied){
+state.closure=state.lastNextPlan.map(function(t){return {text:t,status:"",note:""};});
+}else{ state.lastNextPlan=[]; state.lastNextWhen=""; }
+renderNext(); renderLastPlan(); save();
+toast("闭环已生成：上周完成情况已填好，未完成/顺延已自动安排");
+$("in-lastweek").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("btn-ignore-closure").addEventListener("click",function(){
+state.closure=[]; state.lastNextPlan=[]; state.lastNextWhen="";
+renderLastPlan(); save(); toast("已忽略这批上周计划");
+});$("btn-ai-generate").addEventListener("click",function(){ doAiGenerate(true);});
+$("btn-ai-generate-m").addEventListener("click",function(){ doAiGenerate(true);});
+$("btn-generate").addEventListener("click",function(){ doGenerate(true);});
+function doCopy(){
+if(!state.output){ doGenerate(false);}
+copyText(state.output,"全文已复制，去粘贴上交吧");
+}
+$("btn-copy").addEventListener("click",doCopy);
+$("btn-copy-m").addEventListener("click",doCopy);
+$("btn-copy-material").addEventListener("click",function(){
+copyText(RULES+"\n\n以下是我的素材：\n\n"+buildMaterial(),
+"素材已复制，粘贴到任意 AI 即可润色");
+});
+$("btn-download").addEventListener("click",function(){
+if(!state.output) doGenerate(false);
+var blob=new Blob([state.output],{type:"text/plain;charset=utf-8"});
+var a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download=roleObj().name+"-第"+(state.week||"X")+"周工作总结.txt";
+document.body.appendChild(a); a.click();
+setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove();},400);
+});
+$("btn-example").addEventListener("click",function(){
+state.cat="dept"; state.role="宣传部";
+state.week="12"; state.problems="1篇推文阅读量偏低";
+state.improve="下周优化推文选题和标题封面，观察阅读数据变化";
+fixedState("宣传部","推文发布").on=true;
+fixedState("宣传部","推文发布").values={"篇数":"3","总阅读量":"3200"};
+fixedState("宣传部","活动拍摄").on=true;
+fixedState("宣传部","活动拍摄").values={"活动名称":"院篮球赛","照片数量":"80余"};
+fixedState("宣传部","海报设计").on=true;
+fixedState("宣传部","海报设计").values={"活动名称":"迎新晚会","张数":"1"};
+state.free=[{verb:"积极配合",text:"文艺部完成活动海报张贴",cat:"重点工作"}];
+state.next=[
+{text:"发布迎新晚会预热推文",owner:"",due:"周三"},
+{text:"跟进晚会节目单，安排现场拍摄分工",owner:"",due:""}];
+renderCats(); renderRoles(); renderRoleDependent(); renderNext(); syncInputs(); save();
+doGenerate(true);
+toast("示例已填好，可以照着改成你的");
+});
+var clearArmed=false;
+$("btn-clear-week").addEventListener("click",function(){
+if(!clearArmed){
+clearArmed=true; this.textContent="再点一次确认清空";
+var btn=this; setTimeout(function(){clearArmed=false;btn.textContent="清空本周填写";},3000);
+return;
+}
+clearArmed=false; this.textContent="清空本周填写";
+var keep={cat:state.cat,role:state.role,name:state.name,org:state.org,
+lastNextPlan:state.lastNextPlan,lastNextWhen:state.lastNextWhen,
+closure:state.closure,history:state.history};
+state=blankState();
+state.cat=keep.cat; state.role=keep.role; state.name=keep.name; state.org=keep.org;
+state.lastNextPlan=keep.lastNextPlan; state.lastNextWhen=keep.lastNextWhen;
+state.closure=keep.closure; state.history=keep.history;
+renderCats(); renderRoles(); renderRoleDependent(); renderNext(); renderLastPlan(); renderHistory(); syncInputs();
+renderEmptyPaper(); save();
+setStatus("gen-status","","");
+toast("已清空，职务、姓名和上次计划已保留");
+});
+
+/* ============ 初始化 ============ */
+if(!ROLES.some(function(r){return r.name===state.role;})){ state.role="班长"; state.cat="class";}
+state.cat=roleObj().cat;
+renderCats(); renderRoles(); renderRoleDependent(); renderNext(); renderLastPlan(); syncInputs();
+renderHistory();
+if(state.output){
+/* 恢复上次生成的预览（AI 或填空生成的成品原样恢复） */
+renderPaper(state.outputHtml || plainHtml(state.output));
+}else renderEmptyPaper();
+</script>
+</body>
+</html>
