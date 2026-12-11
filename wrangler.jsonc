@@ -1,1 +1,1 @@
-{"assets":{"binding":"ASSETS","directory":"./public"},"compatibility_date":"2025-12-01","main":"src/worker.js","name":"weekly-summary-site"}
+{"assets":{"binding":"ASSETS","directory":"./public"},"compatibility_date":"2025-12-01","keep_vars":true,"main":"src/worker.js","name":"weekly-summary-site","vars":{"ARK_MODEL":"doubao-seed-2-1-lite-260915"}}
