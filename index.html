@@ -349,7 +349,7 @@ footer{color:#6d5aa8;font-size:13px;text-align:center;padding:18px 0 6px}
 <option value="低调谦逊">低调谦逊</option>
 </select></div>
 </div>
-<div class="field"><label class="f" for="in-code">访问口令（没有可不填）</label><input type="text" id="in-code" placeholder="购买后收到的口令，填一次自动记住" autocomplete="off" /></div>
+<div class="field"><label class="f" for="in-code">访问口令（没有可不填）</label><input type="text" id="in-code" placeholder="购买后收到的口令，填一次自动记住" autocomplete="off" /><p class="note" id="trial-note"></p></div>
 <div class="field tpl-box">
 <label class="f">学校模板（可选）</label>
 <p class="note">学校有固定格式就上传模板（.docx / .txt / .md），或粘贴模板文本，AI 会按模板的标题、章节和落款生成。模板保存在这台设备，下次打开自动恢复。</p>
@@ -736,6 +736,26 @@ try{ localStorage.setItem(LS_KEY, JSON.stringify(state));}catch(e){}
 function $(id){ return document.getElementById(id);}
 var CODE_KEY="weekly-summary-code";
 function getCode(){ try{ return localStorage.getItem(CODE_KEY)||"";}catch(e){ return ""; } }
+/* ============ 免费试用（本机记次数，无口令时自动走试用） ============ */
+var TRIAL_KEY="weekly-summary-trial-used";
+var TRIAL_TOTAL=3;
+function trialUsed(){ try{ var n=parseInt(localStorage.getItem(TRIAL_KEY)||"0",10); return (isNaN(n)||n<0)?0:n; }catch(e){ return 0; } }
+function trialRemaining(){ return Math.max(0,TRIAL_TOTAL-trialUsed()); }
+function useTrialOnce(){ try{ localStorage.setItem(TRIAL_KEY,String(trialUsed()+1)); }catch(e){} renderTrial(); }
+function renderTrial(){
+var el=$("trial-note"); if(!el) return;
+if(getCode().trim()){ el.textContent="已填写口令，AI 生成不限次（口令不对时会明确提示）。"; return; }
+var left=trialRemaining();
+el.textContent=left>0?("没有口令可免费试用：本机剩余 "+left+" 次，生成成功才扣次数。用完后输入购买口令继续使用。"):"免费试用已用完，请输入口令继续使用。";
+}
+function trialExhaustedError(){
+var e=new Error("免费试用已用完，请输入口令");
+e.errorCode="TRIAL_EXHAUSTED";
+return e;
+}
+function checkTrialBeforeGenerate(){
+if(!getCode().trim() && trialRemaining()<=0) throw trialExhaustedError();
+}
 /* ============ 学校模板（上传/粘贴，存本机） ============ */
 var TEMPLATE_KEY="weekly-summary-template";
 var templateText="", templateTitle="", templateName="";
@@ -1346,6 +1366,8 @@ var emptyErr=new Error("素材还是空的：先切到这个职务，勾选本�
 emptyErr.isEmptyMaterial=true;
 throw emptyErr;
 }
+checkTrialBeforeGenerate();
+var codeVal=getCode().trim();
 var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
 var timer=ctrl?setTimeout(function(){ctrl.abort();},90000):null;
 try{
@@ -1359,7 +1381,8 @@ template:withRole(roleName,function(){ return roleType()==="class"?"班干部简
 rules:currentRules(),
 wordCount:parseInt(state.wordCount,10)||300,
 tone:TONE_GUIDE[state.tone]?state.tone:"标准正式",
-code:getCode().trim(),
+code:codeVal,
+trial:!codeVal,
 templateText:templateText?templateText.slice(0,4000):""
 }),
 signal:ctrl?ctrl.signal:undefined
@@ -1368,8 +1391,11 @@ var text=await resp.text();
 var data=null;
 try{ data=JSON.parse(text); }catch(e){}
 if(!resp.ok || !data || data.error || !String(data.text||"").trim()){
-throw new Error(data && data.error ? String(data.error) : ("接口返回异常（"+resp.status+"）"));
+var genErr=new Error(data && data.error ? String(data.error) : ("接口返回异常（"+resp.status+"）"));
+if(data && data.errorCode) genErr.errorCode=String(data.errorCode);
+throw genErr;
 }
+if(data.access==="trial") useTrialOnce();
 var content=String(data.text).trim();
 var parts=content.split(/^-{2,}核对清单-{2,}$/m);
 var body=(parts[0]||"").trim();
@@ -1401,7 +1427,7 @@ renderResults(); save();
 return;
 }
 setAiBusy(true);
-var okCount=0, failCount=0, codeError=false;
+var okCount=0, failCount=0, codeError=false, trialError=false;
 for(var i=0;i<roles.length;i++){
 var roleName=roles[i];
 var progress="正在生成 "+(i+1)+"/"+roles.length+"："+roleName+"…";
@@ -1415,6 +1441,9 @@ failCount++;
 var msg=String((err && err.message)||"生成失败");
 if(err && err.isEmptyMaterial){
 state.outputErrors[roleName]=msg;
+}else if(err && (err.errorCode==="TRIAL_EXHAUSTED" || /试用已用完/.test(msg))){
+trialError=true;
+state.outputErrors[roleName]="免费试用已用完，请输入口令：在生成区上方填购买后收到的口令，再点本职务下方「重试生成」。";
 }else if(/口令/.test(msg)){
 codeError=true;
 state.outputErrors[roleName]="访问口令不对：请检查生成区上方的口令输入框，填对后点本职务下方「重试生成」。";
@@ -1427,7 +1456,11 @@ okCount++;
 renderResults(); renderLastPlan(); renderHistory(); save();
 }
 setAiBusy(false);
-if(codeError){
+if(trialError){
+setStatus("gen-status","免费试用已用完，请输入口令：在生成区上方填购买后收到的口令再重试。已生成的职务不受影响。","err");
+toast("免费试用已用完，请输入口令");
+var ci2=$("in-code"); if(ci2){ ci2.scrollIntoView({behavior:"smooth",block:"center"}); ci2.focus(); }
+}else if(codeError){
 setStatus("gen-status","访问口令不对：请检查生成区上方的口令输入框，填对购买后收到的口令再重试。已生成的职务不受影响。","err");
 toast("访问口令不对");
 var ci=$("in-code"); if(ci){ ci.scrollIntoView({behavior:"smooth",block:"center"}); ci.focus(); }
@@ -1437,7 +1470,7 @@ setStatus("gen-status","已逐个处理 "+roles.length+" 个职务："+okCount+"
 setStatus("gen-status","AI 已生成。核对一遍数字，点「一键复制全文」即可上交。","ok");
 }
 renderResults(); renderLastPlan(); renderHistory(); save();
-if(scroll && window.innerWidth<1024 && !codeError) $("preview-col").scrollIntoView({behavior:"smooth"});
+if(scroll && window.innerWidth<1024 && !codeError && !trialError) $("preview-col").scrollIntoView({behavior:"smooth"});
 }
 function setStatus(id,msg,cls){
 var el=$(id); el.textContent=msg; el.className="status"+(cls?" "+cls:"");
@@ -1666,6 +1699,7 @@ $("in-wordcount").addEventListener("change",function(){ state.wordCount=this.val
 $("in-tone").addEventListener("change",function(){ state.tone=this.value; save();});
 $("in-code").addEventListener("input",function(){
 try{ localStorage.setItem(CODE_KEY,this.value.trim());}catch(e){}
+renderTrial();
 });
 $("btn-template-file").addEventListener("click",function(){ $("in-template-file").click(); });
 $("in-template-file").addEventListener("change",function(){
@@ -2040,6 +2074,13 @@ if(material.length>28000){
 setStatus("period-status","素材太长了（"+material.length+" 字），请减少勾选的篇数或删减粘贴内容再生成。","err");
 return;
 }
+if(!getCode().trim() && trialRemaining()<=0){
+setStatus("period-status","免费试用已用完，请输入口令：在生成区上方填购买后收到的口令再生成。","err");
+toast("免费试用已用完，请输入口令");
+var ci3=$("in-code"); if(ci3){ ci3.scrollIntoView({behavior:"smooth",block:"center"}); ci3.focus(); }
+return;
+}
+var periodCode=getCode().trim();
 periodBusy=true;
 $("btn-period-generate").disabled=true;
 $("btn-period-generate").textContent="AI 生成中…";
@@ -2057,7 +2098,8 @@ template:"",
 summaryType:pd.type,
 wordCount:parseInt(pd.wordCount,10)||(pd.type==="semester"?1500:800),
 tone:TONE_GUIDE[state.tone]?state.tone:"标准正式",
-code:getCode().trim(),
+code:periodCode,
+trial:!periodCode,
 templateText:templateText?templateText.slice(0,4000):""
 }),
 signal:ctrl?ctrl.signal:undefined
@@ -2066,8 +2108,11 @@ var text=await resp.text();
 var data=null;
 try{ data=JSON.parse(text); }catch(e){}
 if(!resp.ok || !data || data.error || !String(data.text||"").trim()){
-throw new Error(data && data.error ? String(data.error) : ("接口返回异常（"+resp.status+"）"));
+var periodErr=new Error(data && data.error ? String(data.error) : ("接口返回异常（"+resp.status+"）"));
+if(data && data.errorCode) periodErr.errorCode=String(data.errorCode);
+throw periodErr;
 }
+if(data.access==="trial") useTrialOnce();
 var body=String(data.text).trim().split(/^-{2,}核对清单-{2,}$/m)[0].trim();
 state.periodResult={text:body,role:pd.role,type:pd.type,label:periodLabel()};
 addHistory(body,"AI一键生成",pd.role,{summaryType:pd.type,periodLabel:periodLabel()});
@@ -2076,7 +2121,11 @@ setStatus("period-status","已生成并存入历史记录。核对一遍数字�
 $("period-result-wrap").scrollIntoView({behavior:"smooth"});
 }catch(err){
 var msg=String((err && err.message)||"生成失败");
-if(/口令/.test(msg)){
+if((err && err.errorCode==="TRIAL_EXHAUSTED") || /试用已用完/.test(msg)){
+setStatus("period-status","免费试用已用完，请输入口令：在生成区上方填购买后收到的口令再生成。","err");
+toast("免费试用已用完，请输入口令");
+var ci4=$("in-code"); if(ci4){ ci4.scrollIntoView({behavior:"smooth",block:"center"}); ci4.focus(); }
+}else if(/口令/.test(msg)){
 setStatus("period-status","访问口令不对：请检查生成区上方的口令输入框，填对后再生成。","err");
 var ci=$("in-code"); if(ci){ ci.scrollIntoView({behavior:"smooth",block:"center"}); ci.focus(); }
 }else{
@@ -2130,6 +2179,7 @@ loadTemplate();
 renderHistory();
 renderResults();
 renderPeriod();
+renderTrial();
 </script>
 </body>
 </html>
