@@ -182,6 +182,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:18px 0 6px}
 <div id="closure-list"></div>
 <div class="btnrow">
 <button type="button" class="btn primary" id="btn-apply-closure">按勾选生成闭环</button>
+<button type="button" class="btn" id="btn-skip-closure">跳过，先填本周</button>
 <button type="button" class="btn ghost" id="btn-ignore-closure">忽略这批计划</button>
 </div>
 </section>
@@ -272,6 +273,21 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:18px 0 6px}
 <div class="preview-col" id="preview-col">
 <div class="card" style="padding:16px">
 <h2 style="font-size:17px"><span class="no">✓</span>生成与复制</h2>
+<div class="grid2">
+<div class="field"><label class="f" for="in-wordcount">字数</label><select id="in-wordcount">
+<option value="200">约200字</option>
+<option value="300" selected>约300字</option>
+<option value="500">约500字</option>
+<option value="800">约800字</option>
+</select></div>
+<div class="field"><label class="f" for="in-tone">语气</label><select id="in-tone">
+<option value="务实简练">务实简练</option>
+<option value="标准正式" selected>标准正式</option>
+<option value="积极汇报">积极汇报</option>
+<option value="低调谦逊">低调谦逊</option>
+</select></div>
+</div>
+<div class="field"><label class="f" for="in-code">访问口令（没有可不填）</label><input type="text" id="in-code" placeholder="购买后收到的口令，填一次自动记住" autocomplete="off" /></div>
 <div class="btnrow" style="margin-top:6px">
 <button type="button" class="btn seal big" id="btn-ai-generate">AI 一键生成</button>
 </div>
@@ -281,6 +297,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:18px 0 6px}
 <div class="btnrow">
 <button type="button" class="btn" id="btn-copy">一键复制全文</button>
 <button type="button" class="btn" id="btn-copy-material">复制素材去 AI 润色</button>
+<button type="button" class="btn" id="btn-download-word">导出 Word</button>
 <button type="button" class="btn ghost" id="btn-download">下载.txt</button>
 </div>
 <p class="status" id="gen-status"></p>
@@ -500,7 +517,8 @@ return { cat:"class", role:"班长", week:"", name:"", org:"", start:"", end:"",
 lastWeek:"", highlights:"", data:"", problems:"", improve:"", support:"", attach:"",
 fixed:{}, free:[{verb:"组织开展",text:"",cat:"重点工作"}],
 next:[{text:"",owner:"",due:""}],
-output:"", outputHtml:"", checklist:[], lastNextPlan:[], lastNextWhen:"", closure:[], history:[]};
+output:"", outputHtml:"", checklist:[], lastNextPlan:[], lastNextWhen:"", closure:[], history:[],
+wordCount:"300", tone:"标准正式"};
 }
 var state = blankState();
 try{
@@ -522,6 +540,20 @@ try{ localStorage.setItem(LS_KEY, JSON.stringify(state));}catch(e){}
 
 /* ============ 工具 ============ */
 function $(id){ return document.getElementById(id);}
+var CODE_KEY="weekly-summary-code";
+function getCode(){ try{ return localStorage.getItem(CODE_KEY)||"";}catch(e){ return ""; } }
+var TONE_GUIDE={
+"务实简练":"只列事项和数字，句子短，少修饰，不写套话。",
+"标准正式":"正式书面语，结构完整，适合直接上交。",
+"积极汇报":"突出工作量和已完成成效（只用素材里的事实和数字），语气积极，但仍不编造评价和数字。",
+"低调谦逊":"成绩一笔带过，多写存在问题和改进措施，语气谦逊；问题只写素材里有的，不自创不足。"
+};
+function currentRules(){
+var wc=parseInt(state.wordCount,10)||300;
+var tone=TONE_GUIDE[state.tone]?state.tone:"标准正式";
+return RULES.replace("全文300–600字","全文约"+wc+"字（素材少可以短于此，不凑字数）")
++"\n9. 语气："+tone+"——"+TONE_GUIDE[tone];
+}
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
 return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function lines(s){ return String(s||"").split(/\n+/).map(function(x){return x.trim();}).filter(Boolean);}
@@ -801,6 +833,7 @@ state.lastNextWhen = "第"+(state.week||"X")+"周生成";
 var anyMarked = state.closure && state.closure.some(function(c){return c.status;});
 if(!anyMarked){
 state.closure = nextItems.map(function(t){ return {text:t,status:"",note:""}; });
+closureSkipped=false;
 }
 }
 }
@@ -909,7 +942,10 @@ body:JSON.stringify({
 material:buildMaterial(),
 role:roleObj().name,
 template:roleType()==="class"?"班干部简版":"部门完整版",
-rules:RULES
+rules:currentRules(),
+wordCount:parseInt(state.wordCount,10)||300,
+tone:TONE_GUIDE[state.tone]?state.tone:"标准正式",
+code:getCode().trim()
 }),
 signal:ctrl?ctrl.signal:undefined
 }).then(function(resp){
@@ -937,7 +973,13 @@ addHistory(state.output,"AI一键生成");
 renderPaper(state.outputHtml); renderLastPlan(); renderHistory(); save();
 setStatus("gen-status","AI 已生成。核对一遍数字，点「一键复制全文」即可上交。","ok");
 if(scroll && window.innerWidth<1024) $("preview-col").scrollIntoView({behavior:"smooth"});
-}).catch(function(){
+}).catch(function(err){
+if(err && /口令/.test(String(err.message||""))){
+setStatus("gen-status","访问口令不对：请检查生成区上方的口令输入框，填对购买后收到的口令再点 AI 一键生成。","err");
+toast("访问口令不对");
+var ci=$("in-code"); if(ci){ ci.scrollIntoView({behavior:"smooth",block:"center"}); ci.focus(); }
+return;
+}
 fallbackLocal(scroll);
 }).then(function(){
 if(timer) clearTimeout(timer);
@@ -1075,8 +1117,9 @@ $("role-example").textContent="填写范例（"+roleObj().name+"）："+(ROLE_EX
 renderFixed(); renderFree();
 }
 var CLOSURE_OPTS=[["done","已完成"],["partial","部分完成"],["undone","未完成"],["delay","顺延下周"]];
+var closureSkipped=false;
 function renderLastPlan(){
-var has=state.closure && state.closure.length;
+var has=state.closure && state.closure.length && !closureSkipped;
 $("closure-card").classList.toggle("hidden",!has);
 if(!has) return;
 $("closure-hint").textContent="这是你上次生成时写下的下周计划"+(state.lastNextWhen?"（"+state.lastNextWhen+"）":"")+"。逐条选完成情况，点下方按钮自动生成“上周计划完成情况”；未完成的会进存在问题，顺延的自动进下周计划。";
@@ -1106,6 +1149,9 @@ $("in-lastweek").value=state.lastWeek; $("in-highlights").value=state.highlights
 $("in-data").value=state.data; $("in-problems").value=state.problems;
 $("in-improve").value=state.improve; $("in-support").value=state.support;
 $("in-attach").value=state.attach;
+$("in-wordcount").value=["200","300","500","800"].indexOf(String(state.wordCount))>=0?String(state.wordCount):"300";
+$("in-tone").value=TONE_GUIDE[state.tone]?state.tone:"标准正式";
+$("in-code").value=getCode();
 }
 
 /* ============ 事件 ============ */
@@ -1114,6 +1160,11 @@ $("in-attach").value=state.attach;
 ["in-problems","problems"],["in-improve","improve"],["in-support","support"],["in-attach","attach"]
 ].forEach(function(pair){
 $(pair[0]).addEventListener("input",function(){ state[pair[1]]=this.value; save();});
+});
+$("in-wordcount").addEventListener("change",function(){ state.wordCount=this.value; save();});
+$("in-tone").addEventListener("change",function(){ state.tone=this.value; save();});
+$("in-code").addEventListener("input",function(){
+try{ localStorage.setItem(CODE_KEY,this.value.trim());}catch(e){}
 });
 $("output-edit").addEventListener("input",function(){
 state.output=this.value;
@@ -1184,6 +1235,12 @@ renderNext(); renderLastPlan(); save();
 toast("闭环已生成：上周完成情况已填好，未完成/顺延已自动安排");
 $("in-lastweek").scrollIntoView({behavior:"smooth",block:"center"});
 });
+$("btn-skip-closure").addEventListener("click",function(){
+closureSkipped=true;
+renderLastPlan(); save();
+toast("已跳过上周闭环，计划还留着，刷新页面会再出现");
+var roleCard=$("h-role"); if(roleCard) roleCard.scrollIntoView({behavior:"smooth"});
+});
 $("btn-ignore-closure").addEventListener("click",function(){
 state.closure=[]; state.lastNextPlan=[]; state.lastNextWhen="";
 renderLastPlan(); save(); toast("已忽略这批上周计划");
@@ -1197,7 +1254,7 @@ copyText(state.output,"全文已复制，去粘贴上交吧");
 $("btn-copy").addEventListener("click",doCopy);
 $("btn-copy-m").addEventListener("click",doCopy);
 $("btn-copy-material").addEventListener("click",function(){
-copyText(RULES+"\n\n以下是我的素材：\n\n"+buildMaterial(),
+copyText(currentRules()+"\n\n以下是我的素材：\n\n"+buildMaterial(),
 "素材已复制，粘贴到任意 AI 即可润色");
 });
 $("btn-download").addEventListener("click",function(){
@@ -1209,6 +1266,37 @@ a.download=roleObj().name+"-第"+(state.week||"X")+"周工作总结.txt";
 document.body.appendChild(a); a.click();
 setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove();},400);
 });
+function downloadWord(){
+if(!state.output) doGenerate(false);
+var week=String(state.week||"").trim()||"X";
+var title=roleObj().name+"第"+week+"周工作总结";
+var linesArr=state.output.split("\n").map(function(s){return s.trim();});
+/* 正文首行若已是标题则去掉，避免和抬头重复 */
+if(linesArr.length && /工作总结/.test(linesArr[0]) && linesArr[0].length<=40) linesArr.shift();
+while(linesArr.length && !linesArr[0]) linesArr.shift();
+var bodyHtml=linesArr.map(function(line){
+if(!line) return "";
+var isHead=/^[一二三四五六七八九十]+、/.test(line)||/^（[一二三四五六七八九十]+）/.test(line);
+return '<p style="margin:0 0 6pt;'+(isHead?"font-weight:bold;":"text-indent:2em;")+'">'+esc(line)+"</p>";
+}).join("");
+var d=new Date();
+var today=d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+var sign="";
+if(state.name.trim()) sign+='<p style="margin:18pt 0 0;text-align:right;">汇报人：'+esc(state.name.trim())+"</p>";
+sign+='<p style="margin:0;text-align:right;">'+today+"</p>";
+var doc='<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+esc(title)+'</title></head>'+
+'<body style="font-family:仿宋_GB2312,仿宋,FangSong,serif;font-size:14pt;line-height:1.6;">'+
+'<h1 style="text-align:center;font-size:18pt;margin:0 0 14pt;">'+esc(title)+"</h1>"+
+bodyHtml+sign+"</body></html>";
+var blob=new Blob(["\ufeff"+doc],{type:"application/msword;charset=utf-8"});
+var a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download=title+".doc";
+document.body.appendChild(a); a.click();
+setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove();},400);
+toast("Word 已导出，打开后可直接上交");
+}
+$("btn-download-word").addEventListener("click",downloadWord);
 $("btn-example").addEventListener("click",function(){
 state.cat="dept"; state.role="宣传部";
 state.week="12"; state.problems="1篇推文阅读量偏低";
@@ -1235,11 +1323,12 @@ var btn=this; setTimeout(function(){clearArmed=false;btn.textContent="清空本�
 return;
 }
 clearArmed=false; this.textContent="清空本周填写";
-var keep={cat:state.cat,role:state.role,name:state.name,org:state.org,
+var keep={cat:state.cat,role:state.role,name:state.name,org:state.org,wordCount:state.wordCount,tone:state.tone,
 lastNextPlan:state.lastNextPlan,lastNextWhen:state.lastNextWhen,
 closure:state.closure,history:state.history};
 state=blankState();
 state.cat=keep.cat; state.role=keep.role; state.name=keep.name; state.org=keep.org;
+state.wordCount=keep.wordCount; state.tone=keep.tone;
 state.lastNextPlan=keep.lastNextPlan; state.lastNextWhen=keep.lastNextWhen;
 state.closure=keep.closure; state.history=keep.history;
 renderCats(); renderRoles(); renderRoleDependent(); renderNext(); renderLastPlan(); renderHistory(); syncInputs();
