@@ -199,6 +199,13 @@ max-width:92vw;text-align:center;box-shadow:0 10px 26px rgba(59,42,110,.4);
 footer{color:#6d5aa8;font-size:13px;text-align:center;padding:18px 0 6px}
 @media (prefers-color-scheme: dark){footer{color:var(--muted)}}
 .btn.big{width:100%;min-height:56px;font-size:17px;border-radius:999px}
+.tpl-box{border:1.5px dashed var(--line);border-radius:16px;padding:12px 14px;background:var(--surface2)}
+.tpl-box .note{margin:0 0 10px}
+.tpl-preview{margin-top:10px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14px}
+.tpl-preview .tpl-title{font-weight:800;color:var(--accent);word-break:break-all}
+.tpl-preview ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
+.tpl-preview li{margin:2px 0;word-break:break-all}
+#in-template-text{margin-top:10px;min-height:120px;background:var(--surface)}
 </style>
 </head>
 <body>
@@ -322,6 +329,23 @@ footer{color:#6d5aa8;font-size:13px;text-align:center;padding:18px 0 6px}
 </select></div>
 </div>
 <div class="field"><label class="f" for="in-code">访问口令（没有可不填）</label><input type="text" id="in-code" placeholder="购买后收到的口令，填一次自动记住" autocomplete="off" /></div>
+<div class="field tpl-box">
+<label class="f">学校模板（可选）</label>
+<p class="note">学校有固定格式就上传模板（.docx / .txt / .md），或粘贴模板文本，AI 会按模板的标题、章节和落款生成。模板保存在这台设备，下次打开自动恢复。</p>
+<div class="btnrow" style="margin-top:0">
+<button type="button" class="btn small" id="btn-template-file">上传学校模板</button>
+<button type="button" class="btn small ghost" id="btn-template-paste">粘贴模板文本</button>
+<button type="button" class="btn small ghost hidden" id="btn-template-clear">清除模板</button>
+</div>
+<input type="file" id="in-template-file" accept=".docx,.txt,.md,text/plain" class="hidden" />
+<div id="template-preview" class="tpl-preview hidden"></div>
+<textarea id="in-template-text" class="hidden" placeholder="把学校模板全文粘贴到这里，包含标题、各级章节标题和落款"></textarea>
+<div class="btnrow hidden" id="template-paste-actions">
+<button type="button" class="btn small primary" id="btn-template-apply">使用这份模板</button>
+<button type="button" class="btn small ghost" id="btn-template-cancel">取消</button>
+</div>
+<p class="status" id="template-status"></p>
+</div>
 <div class="btnrow" style="margin-top:6px">
 <button type="button" class="btn seal big" id="btn-ai-generate">AI 一键生成</button>
 </div>
@@ -576,6 +600,128 @@ try{ localStorage.setItem(LS_KEY, JSON.stringify(state));}catch(e){}
 function $(id){ return document.getElementById(id);}
 var CODE_KEY="weekly-summary-code";
 function getCode(){ try{ return localStorage.getItem(CODE_KEY)||"";}catch(e){ return ""; } }
+/* ============ 学校模板（上传/粘贴，存本机） ============ */
+var TEMPLATE_KEY="weekly-summary-template";
+var templateText="", templateTitle="", templateName="";
+function analyzeTemplate(text){
+var ls=String(text||"").split(/\n+/).map(function(x){return x.trim();}).filter(Boolean);
+var title=ls.length?ls[0].replace(/^#{1,6}\s*/,""):"";
+var heads=[];
+for(var i=1;i<ls.length;i++){
+var line=ls[i];
+if(line.length>60) continue;
+if(/^#{1,6}\s+\S/.test(line)) heads.push(line.replace(/^#{1,6}\s*/,""));
+else if(/^[一二三四五六七八九十百]+、\s*\S/.test(line)) heads.push(line);
+else if(/^[（(][一二三四五六七八九十]+[）)]\s*\S/.test(line)) heads.push(line);
+else if(/^\d{1,2}[.、．)]\s*\S/.test(line)) heads.push(line);
+else if(/^第[一二三四五六七八九十百\d]+(部分|章|节)[、：:]?\s*\S/.test(line)) heads.push(line);
+}
+return {title:title,heads:heads.slice(0,30)};
+}
+function renderTemplate(){
+var box=$("template-preview"), clearBtn=$("btn-template-clear");
+if(!box) return;
+if(!templateText){ box.classList.add("hidden"); box.innerHTML=""; if(clearBtn) clearBtn.classList.add("hidden"); return; }
+var a=analyzeTemplate(templateText);
+templateTitle=a.title;
+var html='<div>已识别模板'+(templateName?'（'+esc(templateName)+'）':'')+'，生成时按此结构输出：</div>'+
+'<div class="tpl-title">标题：'+esc(a.title||"（未识别到）")+"</div>";
+if(a.heads.length) html+="<ul>"+a.heads.map(function(h){return "<li>"+esc(h)+"</li>";}).join("")+"</ul>";
+else html+='<div class="note">未识别到章节标题，将按模板全文结构生成。</div>';
+box.innerHTML=html;
+box.classList.remove("hidden");
+if(clearBtn) clearBtn.classList.remove("hidden");
+}
+function setTemplate(text,name){
+var t=String(text||"").trim();
+if(!t){ setStatus("template-status","模板是空的，没有保存。","err"); return false; }
+if(t.length>20000) t=t.slice(0,20000);
+templateText=t; templateName=name||"";
+try{ localStorage.setItem(TEMPLATE_KEY,JSON.stringify({text:templateText,name:templateName})); }catch(e){}
+renderTemplate();
+setStatus("template-status","模板已保存，点「AI 一键生成」就会按这个模板出成品。","ok");
+toast("学校模板已保存");
+return true;
+}
+function clearTemplate(){
+templateText=""; templateTitle=""; templateName="";
+try{ localStorage.removeItem(TEMPLATE_KEY); }catch(e){}
+renderTemplate();
+setStatus("template-status","模板已清除，恢复按默认结构生成。","");
+toast("模板已清除");
+}
+function loadTemplate(){
+try{
+var saved=JSON.parse(localStorage.getItem(TEMPLATE_KEY)||"null");
+if(saved && saved.text){ templateText=String(saved.text); templateName=String(saved.name||""); }
+}catch(e){}
+renderTemplate();
+}
+function xmlToText(xml){
+return String(xml||"")
+.replace(/<w:tab[^>]*\/>/g,"\t")
+.replace(/<w:br[^>]*\/>/g,"\n")
+.replace(/<\/w:p>/g,"\n")
+.replace(/<[^>]+>/g,"")
+.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'")
+.replace(/&#(\d+);/g,function(_,n){ return String.fromCharCode(+n); })
+.replace(/&amp;/g,"&")
+.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+}
+function parseDocx(buf){
+var view=new DataView(buf), bytes=new Uint8Array(buf);
+var eocd=-1;
+for(var i=buf.byteLength-22;i>=0 && i>=buf.byteLength-22-65536;i--){
+if(view.getUint32(i,true)===0x06054b50){ eocd=i; break; }
+}
+if(eocd<0) throw new Error("不是有效的 docx 文件");
+var count=view.getUint16(eocd+10,true), pos=view.getUint32(eocd+16,true), entry=null;
+for(var n=0;n<count;n++){
+if(view.getUint32(pos,true)!==0x02014b50) break;
+var nameLen=view.getUint16(pos+28,true), extraLen=view.getUint16(pos+30,true), commentLen=view.getUint16(pos+32,true);
+var name=new TextDecoder("utf-8").decode(bytes.subarray(pos+46,pos+46+nameLen));
+if(name==="word/document.xml"){
+entry={method:view.getUint16(pos+10,true),compSize:view.getUint32(pos+20,true),localOff:view.getUint32(pos+42,true)};
+break;
+}
+pos+=46+nameLen+extraLen+commentLen;
+}
+if(!entry) throw new Error("docx 里没找到正文");
+var lo=entry.localOff;
+if(view.getUint32(lo,true)!==0x04034b50) throw new Error("docx 结构异常");
+var start=lo+30+view.getUint16(lo+26,true)+view.getUint16(lo+28,true);
+var comp=bytes.subarray(start,start+entry.compSize);
+if(entry.method===0) return Promise.resolve(xmlToText(new TextDecoder("utf-8").decode(comp)));
+if(entry.method!==8) throw new Error("不支持的 docx 压缩方式");
+if(typeof DecompressionStream==="undefined") throw new Error("当前浏览器不支持解析 docx");
+var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+return new Response(stream).arrayBuffer().then(function(out){
+return xmlToText(new TextDecoder("utf-8").decode(new Uint8Array(out)));
+});
+}
+function handleTemplateFile(file){
+if(!file) return;
+var name=file.name||"";
+var ext=(name.split(".").pop()||"").toLowerCase();
+if(["docx","txt","md"].indexOf(ext)<0){
+setStatus("template-status","只支持 .docx、.txt、.md 文件；其他格式请打开后复制文本，用「粘贴模板文本」。","err");
+return;
+}
+if(file.size>5*1024*1024){
+setStatus("template-status","文件太大了（超过 5MB），请换一份小一点的模板，或粘贴模板文本。","err");
+return;
+}
+setStatus("template-status","正在识别模板…","");
+var read=(ext==="docx")
+? file.arrayBuffer().then(parseDocx)
+: file.text();
+read.then(function(text){
+if(!String(text||"").trim()) throw new Error("没读到文字");
+setTemplate(text,name);
+}).catch(function(){
+setStatus("template-status","这个文件没解析出来。可以把模板打开，复制全文后点「粘贴模板文本」。","err");
+});
+}
 var TONE_GUIDE={
 "务实简练":"只列事项和数字，句子短，少修饰，不写套话。",
 "标准正式":"正式书面语，结构完整，适合直接上交。",
@@ -979,7 +1125,8 @@ template:roleType()==="class"?"班干部简版":"部门完整版",
 rules:currentRules(),
 wordCount:parseInt(state.wordCount,10)||300,
 tone:TONE_GUIDE[state.tone]?state.tone:"标准正式",
-code:getCode().trim()
+code:getCode().trim(),
+templateText:templateText?templateText.slice(0,4000):""
 }),
 signal:ctrl?ctrl.signal:undefined
 }).then(function(resp){
@@ -1200,6 +1347,27 @@ $("in-tone").addEventListener("change",function(){ state.tone=this.value; save()
 $("in-code").addEventListener("input",function(){
 try{ localStorage.setItem(CODE_KEY,this.value.trim());}catch(e){}
 });
+$("btn-template-file").addEventListener("click",function(){ $("in-template-file").click(); });
+$("in-template-file").addEventListener("change",function(){
+handleTemplateFile(this.files && this.files[0]);
+this.value="";
+});
+$("btn-template-paste").addEventListener("click",function(){
+$("in-template-text").classList.remove("hidden");
+$("template-paste-actions").classList.remove("hidden");
+$("in-template-text").focus();
+});
+$("btn-template-cancel").addEventListener("click",function(){
+$("in-template-text").classList.add("hidden");
+$("template-paste-actions").classList.add("hidden");
+});
+$("btn-template-apply").addEventListener("click",function(){
+if(setTemplate($("in-template-text").value,"粘贴的模板")){
+$("in-template-text").classList.add("hidden");
+$("template-paste-actions").classList.add("hidden");
+}
+});
+$("btn-template-clear").addEventListener("click",clearTemplate);
 $("output-edit").addEventListener("input",function(){
 state.output=this.value;
 state.outputHtml=plainHtml(state.output);
@@ -1288,7 +1456,7 @@ copyText(state.output,"全文已复制，去粘贴上交吧");
 $("btn-copy").addEventListener("click",doCopy);
 $("btn-copy-m").addEventListener("click",doCopy);
 $("btn-copy-material").addEventListener("click",function(){
-copyText(currentRules()+"\n\n以下是我的素材：\n\n"+buildMaterial(),
+copyText(currentRules()+(templateText?"\n\n学校模板如下（只作结构格式参考，严格按模板的标题、章节结构、顺序和落款格式输出，内容用素材填充；模板里没有的章节不加，素材没有对应内容的章节保留标题写「无」）：\n"+templateText.slice(0,4000):"")+"\n\n以下是我的素材：\n\n"+buildMaterial(),
 "素材已复制，粘贴到任意 AI 即可润色");
 });
 $("btn-download").addEventListener("click",function(){
@@ -1303,10 +1471,10 @@ setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove();},400);
 function downloadWord(){
 if(!state.output) doGenerate(false);
 var week=String(state.week||"").trim()||"X";
-var title=roleObj().name+"第"+week+"周工作总结";
+var title=templateTitle||(roleObj().name+"第"+week+"周工作总结");
 var linesArr=state.output.split("\n").map(function(s){return s.trim();});
 /* 正文首行若已是标题则去掉，避免和抬头重复 */
-if(linesArr.length && /工作总结/.test(linesArr[0]) && linesArr[0].length<=40) linesArr.shift();
+if(linesArr.length && ((templateTitle && linesArr[0]===templateTitle) || (/工作总结/.test(linesArr[0]) && linesArr[0].length<=40))) linesArr.shift();
 while(linesArr.length && !linesArr[0]) linesArr.shift();
 var bodyHtml=linesArr.map(function(line){
 if(!line) return "";
@@ -1325,7 +1493,7 @@ bodyHtml+sign+"</body></html>";
 var blob=new Blob(["\ufeff"+doc],{type:"application/msword;charset=utf-8"});
 var a=document.createElement("a");
 a.href=URL.createObjectURL(blob);
-a.download=title+".doc";
+a.download=title.replace(/[\\\/:*?"<>|]/g,"")+".doc";
 document.body.appendChild(a); a.click();
 setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove();},400);
 toast("Word 已导出，打开后可直接上交");
@@ -1375,6 +1543,7 @@ toast("已清空，职务、姓名和上次计划已保留");
 if(!ROLES.some(function(r){return r.name===state.role;})){ state.role="班长"; state.cat="class";}
 state.cat=roleObj().cat;
 renderCats(); renderRoles(); renderRoleDependent(); renderNext(); renderLastPlan(); syncInputs();
+loadTemplate();
 renderHistory();
 if(state.output){
 /* 恢复上次生成的预览（AI 或填空生成的成品原样恢复） */
