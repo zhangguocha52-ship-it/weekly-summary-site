@@ -29,9 +29,13 @@ async function handlePolish(request, env) {
     return json({ error: "访问口令不对" }, 403);
   }
 
+  const summaryType = ["monthly", "semester"].includes(body.summaryType)
+    ? body.summaryType
+    : "weekly";
   const material = String(body.material || "").trim();
   if (!material) return json({ error: "没有素材" }, 400);
-  if (material.length > 8000) return json({ error: "素材太长" }, 400);
+  const materialLimit = summaryType === "weekly" ? 8000 : 30000;
+  if (material.length > materialLimit) return json({ error: "素材太长" }, 400);
 
   const today = new Date().toISOString().slice(0, 10);
   if (counter.day !== today) counter = { day: today, count: 0 };
@@ -49,9 +53,13 @@ async function handlePolish(request, env) {
   const role = String(body.role || "");
   const template = String(body.template || "");
   const rules = DEFAULT_RULES;
-  const wordCount = [200, 300, 500, 800].includes(Number(body.wordCount))
+  const wordCount = [200, 300, 500, 800, 1200, 1500, 2000].includes(Number(body.wordCount))
     ? Number(body.wordCount)
-    : 300;
+    : summaryType === "monthly"
+      ? 800
+      : summaryType === "semester"
+        ? 1500
+        : 300;
   const TONE_GUIDE = {
     "务实简练": "只列事项和数字，句子短，少修饰，不写套话。",
     "标准正式": "正式书面语，结构完整，适合直接上交。",
@@ -60,6 +68,12 @@ async function handlePolish(request, env) {
   };
   const tone = TONE_GUIDE[body.tone] ? body.tone : "标准正式";
   const templateText = String(body.templateText || "").trim().slice(0, 4000);
+  const TYPE_GUIDE = {
+    monthly:
+      "本次是月总结：素材是多篇周总结（及补充素材）。按「一、本月工作」「二、重点工作」「三、存在问题」「四、下月计划」归纳合并同类事项，不要逐周复述；标题用素材给的职务和时间范围（如「宣传部2026年12月月总结」）。数字汇总：只汇总素材里能明确加总的同类数字（如推文篇数、活动次数、参与人数），写清口径（如「本月共发布推文X篇」）；不能加总的（阅读量最高值、完成率、约数）不要硬加，保留原说法或写范围；汇总结果必须能由素材数字加总得到，不编造。问题只写素材里出现过的；下月计划只用素材里明确写的下周/下月计划和补充素材，没有就省略该节或写「无」，不要自创计划。规则中「每周/下周」的表述本次按「本月/下月」理解。",
+    semester:
+      "本次是学期总结：素材是多篇周总结（及补充素材）。按「一、学期工作回顾」「二、重点成果」「三、不足与改进」「四、下学期展望」归纳合并同类事项，突出一学期的整体工作，不要逐周复述；标题用素材给的职务和时间范围（如「宣传部本学期工作总结」）。数字汇总：只汇总素材里能明确加总的同类数字（如推文篇数、活动次数、参与人数），写清口径（如「本学期共发布推文X篇」）；不能加总的（阅读量最高值、完成率、约数）不要硬加，保留原说法或写范围；汇总结果必须能由素材数字加总得到，不编造。不足与改进只写素材里出现过的问题和改进措施；下学期展望只用素材里明确写的计划和补充素材，没有就省略该节或写「无」，不要自创展望。规则中「每周/下周」的表述本次按「本学期/下学期」理解。",
+  };
   const userPrompt = [
     role ? `职务：${role}` : "",
     template && !templateText ? `模板：${template}` : "",
@@ -70,6 +84,7 @@ async function handlePolish(request, env) {
           "模板要求：严格按上面模板的标题、章节结构、顺序和落款格式输出，内容用下面的素材填充；模板里没有的章节不加；素材没有对应内容的章节，按模板原样保留标题并写「无」（模板若有省略惯例则省略）；标题和落款中的周次、姓名、日期等占位用素材里给的信息替换，没有就保留占位，不要编造。与通用结构规则冲突时以模板结构为准，但不瞎编、数字原样、去AI腔等铁律不变。",
         ].join("\n")
       : "",
+    summaryType !== "weekly" ? TYPE_GUIDE[summaryType] : "",
     `字数要求：全文约${wordCount}字（素材少可以短于此，不凑字数、不编造填充；素材多可略超）。`,
     `语气要求：${tone}——${TONE_GUIDE[tone]}`,
     "素材如下：",
@@ -134,7 +149,14 @@ async function handlePolish(request, env) {
           model: env.ARK_MODEL,
           messages: [
             { role: "system", content: rules },
-            { role: "user", content: userPrompt + `\n注意：上一版出现了素材里没有的数字（${extra.join("、")}），请重写，数字只能用素材里有的。` },
+            {
+              role: "user",
+              content:
+                userPrompt +
+                (summaryType === "weekly"
+                  ? `\n注意：上一版出现了素材里没有的数字（${extra.join("、")}），请重写，数字只能用素材里有的。`
+                  : `\n注意：上一版出现了素材里没有的数字（${extra.join("、")}），请重写：数字只能用素材里有的，或由素材同类数字明确加总得到并写清口径；加总对不上的数字删掉或改回素材原说法。`),
+            },
           ],
           temperature: 0.2,
         }),

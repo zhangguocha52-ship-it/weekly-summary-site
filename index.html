@@ -67,7 +67,7 @@ box-shadow:0 4px 10px rgba(124,92,255,.4);
 }
 .card .hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
 label.f{display:block;font-size:13.5px;color:var(--muted);margin-bottom:6px;font-weight:700}
-input[type=text],input[type=number],input[type=date],textarea,select{
+input[type=text],input[type=number],input[type=date],input[type=month],textarea,select{
 width:100%;min-height:46px;padding:11px 14px;border:1.5px solid transparent;border-radius:14px;
 background:var(--surface2);color:var(--ink);font:inherit;font-size:15.5px;
 }
@@ -219,6 +219,13 @@ footer{color:#6d5aa8;font-size:13px;text-align:center;padding:18px 0 6px}
 @media (prefers-color-scheme: dark){.result-error{background:#4a2036;border-color:#8a3a56;color:#ffd7e2}}
 .result-edit{font-family:"Songti SC","STSong","SimSun",serif;min-height:190px;background:var(--paper);color:var(--paper-ink);margin-top:12px}
 .result-checklist{margin-top:12px}
+.period-item{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:10px;background:var(--surface2);cursor:pointer}
+.period-item input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--accent)}
+.period-item .pm{color:var(--muted);font-size:13px}
+.period-item .pt{font-weight:700;margin:2px 0;word-break:break-all}
+.period-item.out{opacity:.55}
+#period-result-paper{min-height:0;margin-top:14px}
+#period-result-edit{font-family:"Songti SC","STSong","SimSun",serif;min-height:220px;background:var(--paper);color:var(--paper-ink);margin-top:12px}
 </style>
 </head>
 <body>
@@ -392,6 +399,48 @@ footer{color:#6d5aa8;font-size:13px;text-align:center;padding:18px 0 6px}
 </div>
 </div>
 </details>
+<section class="card" id="period-card" style="margin-top:14px" aria-labelledby="h-period">
+<h2 id="h-period"><span class="no">月</span>月总结 / 学期总结</h2>
+<p class="hint">把历史记录里的周总结自动拼成素材，AI 归纳合并成月总结或学期总结。也可以粘贴以前的旧总结。口令、语气、学校模板与上方共用。</p>
+<div class="grid2">
+<div class="field"><label class="f" for="period-role">职务</label><select id="period-role"></select></div>
+<div class="field"><label class="f" for="period-type">类型</label><select id="period-type">
+<option value="monthly">月总结</option>
+<option value="semester">学期总结</option>
+</select></div>
+</div>
+<div id="period-month-wrap">
+<div class="field"><label class="f" for="period-month">月份</label><input type="month" id="period-month" /></div>
+</div>
+<div id="period-semester-wrap" class="hidden">
+<div class="grid2">
+<div class="field"><label class="f" for="period-start">开始月份</label><input type="month" id="period-start" /></div>
+<div class="field"><label class="f" for="period-end">结束月份</label><input type="month" id="period-end" /></div>
+</div>
+<label class="checkline"><input type="checkbox" id="period-all" />用全部历史（不限时间）</label>
+</div>
+<div class="field"><label class="f" for="period-wordcount">字数</label><select id="period-wordcount"></select></div>
+<label class="f">纳入的周总结（可勾选/取消）</label>
+<div id="period-list"></div>
+<div class="field"><label class="f" for="period-paste">粘贴旧总结（可选，可多篇）</label>
+<textarea id="period-paste" placeholder="没有历史记录时，把以前写过的周总结粘贴到这里，多篇之间空一行或用 --- 分隔"></textarea></div>
+<div class="field"><label class="f" for="period-extra">补充素材（可选）</label>
+<textarea id="period-extra" placeholder="如：本月重点活动、下月计划要点、存在问题，一行一项"></textarea></div>
+<div class="btnrow" style="margin-top:6px">
+<button type="button" class="btn seal big" id="btn-period-generate">AI 生成月总结</button>
+</div>
+<p class="status" id="period-status"></p>
+<div id="period-result-wrap" class="hidden">
+<article class="paper" id="period-result-paper" aria-live="polite"></article>
+<p class="wordcount" id="period-wordcount-out"></p>
+<label class="f" for="period-result-edit" style="font-size:15px;color:var(--ink)">成品可直接修改，改完再复制</label>
+<textarea id="period-result-edit"></textarea>
+<div class="btnrow">
+<button type="button" class="btn" id="btn-period-copy">复制全文</button>
+<button type="button" class="btn" id="btn-period-word">导出 Word</button>
+</div>
+</div>
+</section>
 </div>
 </div>
 
@@ -591,7 +640,9 @@ lastWeek:"", highlights:"", data:"", problems:"", improve:"", support:"", attach
 fixed:{}, free:[{verb:"组织开展",text:"",cat:"重点工作"}],
 next:[{text:"",owner:"",due:""}],
 output:"", outputHtml:"", checklist:[], lastNextPlan:[], lastNextWhen:"", closure:[], history:[],
-wordCount:"300", tone:"标准正式"};
+wordCount:"300", tone:"标准正式",
+period:{role:"",type:"monthly",month:"",start:"",end:"",all:false,wordCount:"800",paste:"",extra:""},
+periodResult:null};
 }
 var state = blankState();
 try{
@@ -603,6 +654,8 @@ if((!state.closure || !state.closure.length) && state.lastNextPlan && state.last
 state.closure = state.lastNextPlan.map(function(t){ return {text:t,status:"",note:""}; });
 }
 if(!state.history) state.history=[];
+if(!state.period || typeof state.period!=="object") state.period={role:"",type:"monthly",month:"",start:"",end:"",all:false,wordCount:"800",paste:"",extra:""};
+if(!("periodResult" in state)) state.periodResult=null;
 var ROLE_FIELDS=["lastWeek","highlights","data","problems","improve","support","attach"];
 function blankRoleData(){
 return {lastWeek:"",highlights:"",data:"",problems:"",improve:"",support:"",attach:"",
@@ -1030,11 +1083,19 @@ if(i===0 && t.split("\n").length===1) return "<h3>"+esc(t)+"</h3>";
 return t.split("\n").map(function(line){return "<p>"+esc(line)+"</p>";}).join("");
 }).join("");
 }
-function addHistory(text, source, roleName){
+function addHistory(text, source, roleName, meta){
 roleName=roleName||roleObj().name;
-if(!text || state.history.some(function(h){return h.role===roleName && h.text===text;})) return;
-state.history.unshift({at:Date.now(), role:roleName, week:state.week||"", source:source, text:text});
-if(state.history.length>50) state.history.length=50;
+meta=meta||{};
+var summaryType=meta.summaryType||"weekly";
+if(!text || state.history.some(function(h){return h.role===roleName && h.text===text && (h.summaryType||"weekly")===summaryType;})) return;
+state.history.unshift({at:Date.now(), role:roleName, week:summaryType==="weekly"?(state.week||""):"",
+source:source, text:text, summaryType:summaryType, periodLabel:meta.periodLabel||""});
+if(state.history.length>80) state.history.length=80;
+}
+function summaryTypeLabel(h){
+if(h.summaryType==="monthly") return "月总结";
+if(h.summaryType==="semester") return "学期总结";
+return "周总结";
 }
 function renderHistory(){
 var el=$("history-list");
@@ -1043,7 +1104,7 @@ el.innerHTML=state.history.map(function(h,i){
 var d=new Date(h.at);
 var when=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+" "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2);
 var title=(h.text.split("\n")[0]||"").slice(0,60);
-return '<div class="history-item"><div class="hm">'+esc(when)+" · "+esc(h.role)+(h.week?" · 第"+esc(h.week)+"周":"")+" · "+esc(h.source)+'</div>'+
+return '<div class="history-item"><div class="hm">'+esc(when)+" · "+esc(h.role)+" · "+esc(summaryTypeLabel(h))+(h.periodLabel?"（"+esc(h.periodLabel)+"）":(h.week?" · 第"+esc(h.week)+"周":""))+" · "+esc(h.source)+'</div>'+
 '<div class="ht">'+esc(title)+'</div><div class="btnrow" style="margin-top:0">'+
 '<button type="button" class="btn small" data-hview="'+i+'">查看</button>'+
 '<button type="button" class="btn small" data-hcopy="'+i+'">复制</button>'+
@@ -1052,6 +1113,12 @@ return '<div class="history-item"><div class="hm">'+esc(when)+" · "+esc(h.role)
 Array.prototype.forEach.call(el.querySelectorAll("[data-hview]"),function(b){
 b.addEventListener("click",function(){
 var h=state.history[+b.getAttribute("data-hview")]; if(!h) return;
+if(h.summaryType==="monthly" || h.summaryType==="semester"){
+state.periodResult={text:h.text,role:h.role,type:h.summaryType,label:h.periodLabel||""};
+renderPeriodResult(); save();
+$("period-card").scrollIntoView({behavior:"smooth"});
+return;
+}
 if(state.roles.indexOf(h.role)<0){
 saveActiveData();
 state.roles=[h.role]; state.role=h.role; state.cat=roleObj().cat;
@@ -1073,7 +1140,7 @@ var h=state.history[+b.getAttribute("data-hcopy")]; if(h) copyText(h.text,"历�
 });
 Array.prototype.forEach.call(el.querySelectorAll("[data-hdel]"),function(b){
 b.addEventListener("click",function(){
-state.history.splice(+b.getAttribute("data-hdel"),1); renderHistory(); save();
+state.history.splice(+b.getAttribute("data-hdel"),1); renderHistory(); renderPeriod(); save();
 });
 });
 }
@@ -1636,7 +1703,7 @@ $("btn-export-history").addEventListener("click",function(){
 if(!state.history.length){ toast("还没有历史记录可导出"); return; }
 var all=state.history.map(function(h){
 var d=new Date(h.at);
-return "===== "+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+" "+h.role+(h.week?" 第"+h.week+"周":"")+"（"+h.source+"）=====\n"+h.text;
+return "===== "+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+" "+h.role+" "+summaryTypeLabel(h)+(h.periodLabel?"（"+h.periodLabel+"）":(h.week?" 第"+h.week+"周":""))+"（"+h.source+"）=====\n"+h.text;
 }).join("\n\n");
 var blob=new Blob([all],{type:"text/plain;charset=utf-8"});
 var a=document.createElement("a");
@@ -1754,15 +1821,9 @@ a.download=filename;
 document.body.appendChild(a); a.click();
 setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove();},400);
 });
-function downloadWord(roleName){
-roleName=roleName||state.role;
-if(!state.outputs[roleName] || !state.outputs[roleName].text) localGenerateOne(roleName,"填空生成");
-var outputText=state.outputs[roleName].text;
-var week=String(state.week||"").trim()||"X";
-var title=templateTitle||(roleName+"第"+week+"周工作总结");
+function makeWordDoc(title,outputText,filename){
 var linesArr=outputText.split("\n").map(function(s){return s.trim();});
-/* 正文首行若已是标题则去掉，避免和抬头重复 */
-if(linesArr.length && ((templateTitle && linesArr[0]===templateTitle) || (/工作总结/.test(linesArr[0]) && linesArr[0].length<=40))) linesArr.shift();
+if(linesArr.length && ((templateTitle && linesArr[0]===templateTitle) || (/工作总结|月总结|学期总结/.test(linesArr[0]) && linesArr[0].length<=40))) linesArr.shift();
 while(linesArr.length && !linesArr[0]) linesArr.shift();
 var bodyHtml=linesArr.map(function(line){
 if(!line) return "";
@@ -1781,9 +1842,17 @@ bodyHtml+sign+"</body></html>";
 var blob=new Blob(["\ufeff"+doc],{type:"application/msword;charset=utf-8"});
 var a=document.createElement("a");
 a.href=URL.createObjectURL(blob);
-a.download=(title+(templateTitle && selectedRoles().length>1 ? "-"+roleName : "")).replace(/[\\\/:*?"<>|]/g,"")+".doc";
+a.download=filename.replace(/[\\\/:*?"<>|]/g,"")+".doc";
 document.body.appendChild(a); a.click();
 setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove();},400);
+}
+function downloadWord(roleName){
+roleName=roleName||state.role;
+if(!state.outputs[roleName] || !state.outputs[roleName].text) localGenerateOne(roleName,"填空生成");
+var outputText=state.outputs[roleName].text;
+var week=String(state.week||"").trim()||"X";
+var title=templateTitle||(roleName+"第"+week+"周工作总结");
+makeWordDoc(title,outputText,title+(templateTitle && selectedRoles().length>1 ? "-"+roleName : ""));
 toast(roleName+" Word 已导出，打开后可直接上交");
 }
 $("btn-download-word").addEventListener("click",function(){ downloadWord(state.role); renderResults(); save(); });
@@ -1820,19 +1889,237 @@ return;
 clearArmed=false; this.textContent="清空本周填写";
 var keep={cat:state.cat,role:state.role,roles:selectedRoles(),name:state.name,org:state.org,wordCount:state.wordCount,tone:state.tone,
 lastNextPlan:state.lastNextPlan,lastNextWhen:state.lastNextWhen,
-closure:state.closure,history:state.history};
+closure:state.closure,history:state.history,period:state.period,periodResult:state.periodResult};
 state=blankState();
 state.cat=keep.cat; state.role=keep.role; state.roles=keep.roles; state.name=keep.name; state.org=keep.org;
 state.wordCount=keep.wordCount; state.tone=keep.tone;
 state.lastNextPlan=keep.lastNextPlan; state.lastNextWhen=keep.lastNextWhen;
-state.closure=keep.closure; state.history=keep.history;
+state.closure=keep.closure; state.history=keep.history; state.period=keep.period; state.periodResult=keep.periodResult;
 state.roleData={}; state.outputs={}; state.outputErrors={};
 state.roles.forEach(function(name){ ensureRoleData(name); });
 loadRoleData(state.role);
 renderCats(); renderRoles(); renderWorkTabs(); renderRoleDependent(); renderNext(); renderLastPlan(); renderHistory(); syncInputs();
-renderResults(); save();
+renderResults(); renderPeriod(); save();
 setStatus("gen-status","","");
 toast("已清空各职务本周填写，职务选择、姓名和上次计划已保留");
+});
+
+
+/* ============ 月总结 / 学期总结 ============ */
+var periodBusy=false;
+function periodWordOptions(type){
+return type==="semester" ? ["800","1200","1500","2000"] : ["500","800","1200"];
+}
+function periodDefaultWordCount(type){ return type==="semester" ? "1500" : "800"; }
+function monthKeyOf(ts){
+var d=new Date(ts);
+return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2);
+}
+function monthLabel(mk){
+if(!mk) return "";
+var p=mk.split("-"); return p[0]+"年"+parseInt(p[1],10)+"月";
+}
+function weeklyHistory(){
+return state.history.filter(function(h){ return !h.summaryType || h.summaryType==="weekly"; });
+}
+function periodRoleOptions(){
+var roles=[];
+weeklyHistory().forEach(function(h){ if(roles.indexOf(h.role)<0) roles.push(h.role); });
+selectedRoles().forEach(function(r){ if(roles.indexOf(r)<0) roles.push(r); });
+return roles;
+}
+function periodLabel(){
+var pd=state.period;
+if(pd.type==="monthly") return monthLabel(pd.month);
+if(pd.all) return "本学期";
+if(pd.start && pd.end) return monthLabel(pd.start)+"—"+monthLabel(pd.end);
+return "本学期";
+}
+function periodInRange(h){
+var pd=state.period, mk=monthKeyOf(h.at);
+if(pd.type==="monthly") return mk===pd.month;
+if(pd.all) return true;
+if(pd.start && mk<pd.start) return false;
+if(pd.end && mk>pd.end) return false;
+return true;
+}
+function periodEntries(){
+var pd=state.period;
+return weeklyHistory().filter(function(h){ return h.role===pd.role; })
+.slice().sort(function(a,b){ return a.at-b.at; });
+}
+function renderPeriod(){
+var pd=state.period;
+var roleSel=$("period-role"); if(!roleSel) return;
+var roles=periodRoleOptions();
+if(roles.indexOf(pd.role)<0) pd.role=roles[0]||state.role;
+roleSel.innerHTML=roles.map(function(r){
+return '<option value="'+esc(r)+'"'+(r===pd.role?" selected":"")+">"+esc(r)+"</option>";
+}).join("");
+$("period-type").value=pd.type==="semester"?"semester":"monthly";
+var entries=periodEntries();
+if(!pd.month){
+pd.month=entries.length?monthKeyOf(entries[entries.length-1].at):monthKeyOf(Date.now());
+}
+if(!pd.start) pd.start=entries.length?monthKeyOf(entries[0].at):pd.month;
+if(!pd.end) pd.end=entries.length?monthKeyOf(entries[entries.length-1].at):pd.month;
+$("period-month").value=pd.month;
+$("period-start").value=pd.start;
+$("period-end").value=pd.end;
+$("period-all").checked=!!pd.all;
+$("period-month-wrap").classList.toggle("hidden",pd.type!=="monthly");
+$("period-semester-wrap").classList.toggle("hidden",pd.type!=="semester");
+var opts=periodWordOptions(pd.type);
+if(opts.indexOf(String(pd.wordCount))<0) pd.wordCount=periodDefaultWordCount(pd.type);
+$("period-wordcount").innerHTML=opts.map(function(w){
+return '<option value="'+w+'"'+(String(pd.wordCount)===w?" selected":"")+">约"+w+"字</option>";
+}).join("");
+if($("period-paste").value!==pd.paste) $("period-paste").value=pd.paste||"";
+if($("period-extra").value!==pd.extra) $("period-extra").value=pd.extra||"";
+$("btn-period-generate").textContent=periodBusy?"AI 生成中…":(pd.type==="semester"?"AI 生成学期总结":"AI 生成月总结");
+var list=$("period-list");
+if(!entries.length){
+list.innerHTML='<p class="note">这个职务还没有周总结历史。先在上面写几周，或把以前的旧总结粘贴到下面「粘贴旧总结」里，一样能生成。</p>';
+}else{
+list.innerHTML=entries.map(function(h){
+var d=new Date(h.at);
+var when=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+var title=(h.text.split("\n")[0]||"").slice(0,60);
+var inRange=periodInRange(h);
+return '<label class="period-item'+(inRange?"":" out")+'">'+
+'<input type="checkbox" data-period-at="'+h.at+'"'+(inRange?" checked":"")+'>'+
+'<span><span class="pm">'+esc(when)+(h.week?" · 第"+esc(h.week)+"周":"")+(inRange?"":" · 不在所选范围内")+'</span>'+
+'<span class="pt" style="display:block">'+esc(title)+"</span></span></label>";
+}).join("");
+}
+renderPeriodResult();
+}
+function renderPeriodResult(){
+var wrap=$("period-result-wrap"); if(!wrap) return;
+var r=state.periodResult;
+if(!r || !r.text){ wrap.classList.add("hidden"); return; }
+wrap.classList.remove("hidden");
+$("period-result-paper").innerHTML=plainHtml(r.text);
+$("period-wordcount-out").textContent="全文约 "+r.text.replace(/\s/g,"").length+" 字";
+var ed=$("period-result-edit");
+if(ed.value!==r.text) ed.value=r.text;
+}
+function buildPeriodMaterial(){
+var pd=state.period;
+var checked={};
+Array.prototype.forEach.call($("period-list").querySelectorAll("[data-period-at]"),function(cb){
+if(cb.checked) checked[cb.getAttribute("data-period-at")]=true;
+});
+var chosen=periodEntries().filter(function(h){ return checked[String(h.at)]; });
+var paste=(pd.paste||"").trim(), extra=(pd.extra||"").trim();
+if(!chosen.length && !paste && !extra) return null;
+var L=[];
+L.push("职务："+pd.role);
+L.push("总结类型："+(pd.type==="semester"?"学期总结":"月总结"));
+L.push("时间范围："+periodLabel());
+if(state.name.trim()) L.push("姓名/汇报人："+state.name.trim());
+if(state.org.trim()) L.push("学院班级/组织："+state.org.trim());
+chosen.forEach(function(h){
+var d=new Date(h.at);
+L.push("\n【"+(h.week?"第"+h.week+"周":"周总结")+" · "+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+"】\n"+h.text);
+});
+if(paste) L.push("\n【粘贴的旧总结】\n"+paste);
+if(extra) L.push("\n【补充素材】\n"+extra);
+return L.join("\n");
+}
+async function doPeriodGenerate(){
+if(periodBusy) return;
+var pd=state.period;
+var material=buildPeriodMaterial();
+if(!material){
+setStatus("period-status","还没有素材：勾选几篇周总结，或粘贴旧总结、补充素材，再生成。","err");
+toast("先勾选周总结或粘贴旧总结");
+return;
+}
+if(material.length>28000){
+setStatus("period-status","素材太长了（"+material.length+" 字），请减少勾选的篇数或删减粘贴内容再生成。","err");
+return;
+}
+periodBusy=true;
+$("btn-period-generate").disabled=true;
+$("btn-period-generate").textContent="AI 生成中…";
+setStatus("period-status","正在生成"+(pd.type==="semester"?"学期总结":"月总结")+"，一般十几秒到一分钟。","");
+var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+var timer=ctrl?setTimeout(function(){ctrl.abort();},120000):null;
+try{
+var resp=await fetch("/api/polish",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+material:material,
+role:pd.role,
+template:"",
+summaryType:pd.type,
+wordCount:parseInt(pd.wordCount,10)||(pd.type==="semester"?1500:800),
+tone:TONE_GUIDE[state.tone]?state.tone:"标准正式",
+code:getCode().trim(),
+templateText:templateText?templateText.slice(0,4000):""
+}),
+signal:ctrl?ctrl.signal:undefined
+});
+var text=await resp.text();
+var data=null;
+try{ data=JSON.parse(text); }catch(e){}
+if(!resp.ok || !data || data.error || !String(data.text||"").trim()){
+throw new Error(data && data.error ? String(data.error) : ("接口返回异常（"+resp.status+"）"));
+}
+var body=String(data.text).trim().split(/^-{2,}核对清单-{2,}$/m)[0].trim();
+state.periodResult={text:body,role:pd.role,type:pd.type,label:periodLabel()};
+addHistory(body,"AI一键生成",pd.role,{summaryType:pd.type,periodLabel:periodLabel()});
+renderPeriodResult(); renderHistory(); save();
+setStatus("period-status","已生成并存入历史记录。核对一遍数字汇总，复制或导出 Word 即可上交。","ok");
+$("period-result-wrap").scrollIntoView({behavior:"smooth"});
+}catch(err){
+var msg=String((err && err.message)||"生成失败");
+if(/口令/.test(msg)){
+setStatus("period-status","访问口令不对：请检查生成区上方的口令输入框，填对后再生成。","err");
+var ci=$("in-code"); if(ci){ ci.scrollIntoView({behavior:"smooth",block:"center"}); ci.focus(); }
+}else{
+setStatus("period-status","生成失败："+msg+"。素材还在，可以再点一次重试。","err");
+}
+}finally{
+if(timer) clearTimeout(timer);
+periodBusy=false;
+$("btn-period-generate").disabled=false;
+renderPeriod();
+}
+}
+$("period-role").addEventListener("change",function(){ state.period.role=this.value; state.period.month=""; state.period.start=""; state.period.end=""; renderPeriod(); save(); });
+$("period-type").addEventListener("change",function(){
+state.period.type=this.value;
+state.period.wordCount=periodDefaultWordCount(this.value);
+renderPeriod(); save();
+});
+$("period-month").addEventListener("change",function(){ state.period.month=this.value; renderPeriod(); save(); });
+$("period-start").addEventListener("change",function(){ state.period.start=this.value; renderPeriod(); save(); });
+$("period-end").addEventListener("change",function(){ state.period.end=this.value; renderPeriod(); save(); });
+$("period-all").addEventListener("change",function(){ state.period.all=this.checked; renderPeriod(); save(); });
+$("period-wordcount").addEventListener("change",function(){ state.period.wordCount=this.value; save(); });
+$("period-paste").addEventListener("input",function(){ state.period.paste=this.value; save(); });
+$("period-extra").addEventListener("input",function(){ state.period.extra=this.value; save(); });
+$("btn-period-generate").addEventListener("click",doPeriodGenerate);
+$("period-result-edit").addEventListener("input",function(){
+if(!state.periodResult) return;
+state.periodResult.text=this.value;
+$("period-result-paper").innerHTML=plainHtml(this.value);
+$("period-wordcount-out").textContent="全文约 "+this.value.replace(/\s/g,"").length+" 字";
+save();
+});
+$("btn-period-copy").addEventListener("click",function(){
+if(state.periodResult && state.periodResult.text) copyText(state.periodResult.text,"全文已复制，去粘贴上交吧");
+});
+$("btn-period-word").addEventListener("click",function(){
+var r=state.periodResult;
+if(!r || !r.text){ toast("还没有可导出的成品"); return; }
+var typeName=r.type==="semester"?"学期总结":"月总结";
+var title=templateTitle||(r.role+(r.label||"")+typeName);
+makeWordDoc(title,r.text,title);
+toast(typeName+" Word 已导出，打开后可直接上交");
 });
 
 /* ============ 初始化 ============ */
@@ -1842,6 +2129,7 @@ renderCats(); renderRoles(); renderWorkTabs(); renderRoleDependent(); renderNext
 loadTemplate();
 renderHistory();
 renderResults();
+renderPeriod();
 </script>
 </body>
 </html>
