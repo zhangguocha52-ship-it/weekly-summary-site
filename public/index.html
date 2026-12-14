@@ -738,7 +738,7 @@ var CODE_KEY="weekly-summary-code";
 function getCode(){ try{ return localStorage.getItem(CODE_KEY)||"";}catch(e){ return ""; } }
 /* ============ 免费试用（本机记次数，无口令时自动走试用） ============ */
 var TRIAL_KEY="weekly-summary-trial-used";
-var TRIAL_TOTAL=3;
+var TRIAL_TOTAL=1;
 function trialUsed(){ try{ var n=parseInt(localStorage.getItem(TRIAL_KEY)||"0",10); return (isNaN(n)||n<0)?0:n; }catch(e){ return 0; } }
 function trialRemaining(){ return Math.max(0,TRIAL_TOTAL-trialUsed()); }
 function useTrialOnce(){ try{ localStorage.setItem(TRIAL_KEY,String(trialUsed()+1)); }catch(e){} renderTrial(); }
