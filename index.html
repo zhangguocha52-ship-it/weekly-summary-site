@@ -226,6 +226,24 @@ footer{color:#6d5aa8;font-size:13px;text-align:center;padding:18px 0 6px}
 .period-item.out{opacity:.55}
 #period-result-paper{min-height:0;margin-top:14px}
 #period-result-edit{font-family:"Songti SC","STSong","SimSun",serif;min-height:220px;background:var(--paper);color:var(--paper-ink);margin-top:12px}
+/* 顶部口令卡片 */
+.access-card{
+background:linear-gradient(135deg,var(--surface) 0%,var(--accent-soft) 100%);
+border:2px solid var(--line);padding:16px 20px;margin-bottom:18px;
+}
+.access-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.access-title{font-size:16.5px;color:var(--accent);font-weight:800;margin:0}
+.access-title .access-sub{color:var(--muted);font-size:13.5px;font-weight:600}
+.access-badge{
+flex:none;display:inline-flex;align-items:center;min-height:30px;padding:3px 13px;border-radius:999px;
+font-size:13px;font-weight:800;background:var(--warn-soft);color:var(--warn);border:1.5px solid var(--warn);
+}
+.access-badge.badge-unlocked{display:none;background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(124,92,255,.4)}
+.access-card:has(#in-code:not(:placeholder-shown)) .badge-trial{display:none}
+.access-card:has(#in-code:not(:placeholder-shown)) .badge-unlocked{display:inline-flex}
+.access-card #in-code{margin-top:10px;background:var(--surface);border:1.5px solid var(--line);font-weight:700;letter-spacing:.04em}
+.access-card #in-code:not(:placeholder-shown){border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.access-card #trial-note{margin:8px 0 0;font-weight:600}
 </style>
 </head>
 <body>
@@ -234,6 +252,17 @@ footer{color:#6d5aa8;font-size:13px;text-align:center;padding:18px 0 6px}
 <h1>每周工作总结<span class="seal">周报</span></h1>
 <p>选职务、勾固定项、填几个数字和关键词，点「AI 一键生成」直接出成品，不用注册、不用填任何设置。没勾选、没填写的内容不会写进成品；AI 暂时不可用时，会自动用本地模板生成，不会白等。</p>
 </header>
+
+<!-- 访问口令 / 免费试用 -->
+<section class="card access-card" aria-label="访问口令">
+<div class="access-head">
+<label class="f access-title" for="in-code">访问口令<span class="access-sub">（没有可不填）</span></label>
+<span class="access-badge badge-trial">免费试用</span>
+<span class="access-badge badge-unlocked">✓ 已解锁 · 不限次</span>
+</div>
+<input type="text" id="in-code" placeholder="购买后收到的口令，填一次自动记住" autocomplete="off" />
+<p class="note" id="trial-note"></p>
+</section>
 
 <div class="layout">
 <div class="form-col">
@@ -349,7 +378,6 @@ footer{color:#6d5aa8;font-size:13px;text-align:center;padding:18px 0 6px}
 <option value="低调谦逊">低调谦逊</option>
 </select></div>
 </div>
-<div class="field"><label class="f" for="in-code">访问口令（没有可不填）</label><input type="text" id="in-code" placeholder="购买后收到的口令，填一次自动记住" autocomplete="off" /><p class="note" id="trial-note"></p></div>
 <div class="field tpl-box">
 <label class="f">学校模板（可选）</label>
 <p class="note">学校有固定格式就上传模板（.docx / .txt / .md），或粘贴模板文本，AI 会按模板的标题、章节和落款生成。模板保存在这台设备，下次打开自动恢复。</p>
@@ -1443,10 +1471,10 @@ if(err && err.isEmptyMaterial){
 state.outputErrors[roleName]=msg;
 }else if(err && (err.errorCode==="TRIAL_EXHAUSTED" || /试用已用完/.test(msg))){
 trialError=true;
-state.outputErrors[roleName]="免费试用已用完，请输入口令：在生成区上方填购买后收到的口令，再点本职务下方「重试生成」。";
+state.outputErrors[roleName]="免费试用已用完，请输入口令：在页面最上方填购买后收到的口令，再点本职务下方「重试生成」。";
 }else if(/口令/.test(msg)){
 codeError=true;
-state.outputErrors[roleName]="访问口令不对：请检查生成区上方的口令输入框，填对后点本职务下方「重试生成」。";
+state.outputErrors[roleName]="访问口令不对：请检查页面最上方的口令输入框，填对后点本职务下方「重试生成」。";
 }else{
 fallbackLocal(roleName,false);
 state.outputErrors[roleName]="AI 生成失败，已用本地模板生成，可点「重试生成」再试 AI。";
@@ -1457,11 +1485,11 @@ renderResults(); renderLastPlan(); renderHistory(); save();
 }
 setAiBusy(false);
 if(trialError){
-setStatus("gen-status","免费试用已用完，请输入口令：在生成区上方填购买后收到的口令再重试。已生成的职务不受影响。","err");
+setStatus("gen-status","免费试用已用完，请输入口令：在页面最上方填购买后收到的口令再重试。已生成的职务不受影响。","err");
 toast("免费试用已用完，请输入口令");
 var ci2=$("in-code"); if(ci2){ ci2.scrollIntoView({behavior:"smooth",block:"center"}); ci2.focus(); }
 }else if(codeError){
-setStatus("gen-status","访问口令不对：请检查生成区上方的口令输入框，填对购买后收到的口令再重试。已生成的职务不受影响。","err");
+setStatus("gen-status","访问口令不对：请检查页面最上方的口令输入框，填对购买后收到的口令再重试。已生成的职务不受影响。","err");
 toast("访问口令不对");
 var ci=$("in-code"); if(ci){ ci.scrollIntoView({behavior:"smooth",block:"center"}); ci.focus(); }
 }else if(roles.length>1){
@@ -2075,7 +2103,7 @@ setStatus("period-status","素材太长了（"+material.length+" 字），请减
 return;
 }
 if(!getCode().trim() && trialRemaining()<=0){
-setStatus("period-status","免费试用已用完，请输入口令：在生成区上方填购买后收到的口令再生成。","err");
+setStatus("period-status","免费试用已用完，请输入口令：在页面最上方填购买后收到的口令再生成。","err");
 toast("免费试用已用完，请输入口令");
 var ci3=$("in-code"); if(ci3){ ci3.scrollIntoView({behavior:"smooth",block:"center"}); ci3.focus(); }
 return;
@@ -2122,11 +2150,11 @@ $("period-result-wrap").scrollIntoView({behavior:"smooth"});
 }catch(err){
 var msg=String((err && err.message)||"生成失败");
 if((err && err.errorCode==="TRIAL_EXHAUSTED") || /试用已用完/.test(msg)){
-setStatus("period-status","免费试用已用完，请输入口令：在生成区上方填购买后收到的口令再生成。","err");
+setStatus("period-status","免费试用已用完，请输入口令：在页面最上方填购买后收到的口令再生成。","err");
 toast("免费试用已用完，请输入口令");
 var ci4=$("in-code"); if(ci4){ ci4.scrollIntoView({behavior:"smooth",block:"center"}); ci4.focus(); }
 }else if(/口令/.test(msg)){
-setStatus("period-status","访问口令不对：请检查生成区上方的口令输入框，填对后再生成。","err");
+setStatus("period-status","访问口令不对：请检查页面最上方的口令输入框，填对后再生成。","err");
 var ci=$("in-code"); if(ci){ ci.scrollIntoView({behavior:"smooth",block:"center"}); ci.focus(); }
 }else{
 setStatus("period-status","生成失败："+msg+"。素材还在，可以再点一次重试。","err");
